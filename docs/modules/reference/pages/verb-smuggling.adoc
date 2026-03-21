@@ -11,6 +11,7 @@ The HTTP specification defines a short list of possible link:https://en.wikipedi
 * OPTIONS
 * TRACE
 * PATCH
+* QUERY
 
 These request methods, also informally known as _verbs_, were intended to cover the gamut of
 client/server interactions.
@@ -29,8 +30,3 @@ it to a keyword, and updates the xref:request-map.adoc[] :request-method key.
 
 By default, the query parameter name is `_method`, but this can be configured
 when invoking the `method-param` function.
-
-
-
-
-

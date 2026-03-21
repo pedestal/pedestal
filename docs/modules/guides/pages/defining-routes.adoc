@@ -219,6 +219,7 @@ supports the following verbs:
    - :patch
    - :options
    - :head
+   - :query
    - :any
 
 These should look familiar, except for :any. The :any keyword is a

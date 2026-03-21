@@ -37,7 +37,7 @@
                                        (convert-header-names (keys (:headers request))))
                                   "Access-Control-Allow-Methods" (if methods
                                                                    methods
-                                                                   "GET, POST, PUT, DELETE, HEAD, PATCH, OPTIONS")}
+                                                                   "GET, POST, PUT, DELETE, HEAD, PATCH, OPTIONS, QUERY")}
                                  (when creds {"Access-Control-Allow-Credentials" (str creds)})
                                  (when max-age {"Access-Control-Max-Age" (str max-age)}))]
     (log/log level
@@ -68,11 +68,11 @@
   * a map of options
 
   For a map, the expected keys are:
-  
+
   * :allowed-origins - either sequence of strings or a function as above
   * :creds - true or false, indicates whether client is allowed to send credentials
   * :max-age - a long, indicates the number of seconds a client should cache the response from a preflight request
-  * :methods - a string, indicates the accepted HTTP methods.  Defaults to \"GET, POST, PUT, DELETE, HEAD, PATCH, OPTIONS\"
+  * :methods - a string, indicates the accepted HTTP methods.  Defaults to \"GET, POST, PUT, DELETE, HEAD, PATCH, OPTIONS, QUERY\"
   * :level - logging level, defaults to :debug
 
   The :level option was added in 0.8.0 (previously, logging was always at the :info level)."
@@ -135,4 +135,3 @@
                 (if-not origin
                   (assoc-in context [:request :headers "origin"] "")
                   context)))}))
-

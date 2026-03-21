@@ -114,6 +114,10 @@
   [request]
   (-> request get-edn (ring-resp/content-type "text/plain")))
 
+(defn query-method-params
+  [request]
+  (ring-resp/response (-> request :json-params)))
+
 (def clobberware
   {:leave #(update % :response assoc :body
                    (format "You must go to %s!"
@@ -140,6 +144,8 @@
      ["/plaintext-body-no-interceptors" {:get hello-plaintext-no-content-type-page}]
      ["/data-as-json" {:get [::data-as-json get-edn]}
       ^:interceptors [service/json-body]]
+     ["/query-method-as-json" {:query [::query-method-as-json query-method-params]}
+      ^:interceptors [(body-params) service/json-body]]
      ["/plaintext-body-with-json-interceptor" {:get get-plaintext-edn}
       ^:interceptors [service/json-body]]
      ["/data-as-transit" {:get [::data-as-transit get-edn]}
@@ -223,6 +229,14 @@
   ;; Explicit request for plain-text content-type is honored by json-body interceptor.
   (let [response (response-for (app) :get "/plaintext-body-with-json-interceptor")]
     (is (= "text/plain" (get-in response [:headers "Content-Type"])))))
+
+(deftest query-method-body-test
+  (let [response (response-for (app) :query "/query-method-as-json"
+                               :headers {"Content-Type" "application/json"}
+                               :body "{\"a\":1}")]
+    (is (match? {:status 200
+                 :body "{\"a\":1}"}
+                 response))))
 
 (deftest transit-response-body-test
   (let [response (response-for (app) :get "/data-as-transit")]
