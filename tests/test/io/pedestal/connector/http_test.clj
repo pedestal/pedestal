@@ -123,6 +123,10 @@
   [request]
   (-> request get-edn (ring-resp/content-type "text/plain")))
 
+(defn query-method-params
+  [{:keys [json-params] :as _request}]
+  (ring-resp/response json-params))
+
 (def clobberware
   {:leave #(update % :response assoc :body
                    (format "You must go to %s!"
@@ -132,7 +136,6 @@
   {:enter #(chain/bind % *req* {:a 1})})
 
 ;; The handlers are Vars: a route without an explicit route name takes it from its Var.
-;; The /transit-params route needs no body-params interceptor: with-default-interceptors includes it.
 (def app-routes
   [[["/about" {:get [:about #'about-page]}]
     ["/hello" {:get [^:interceptors [clobberware] #'hello-page]}]
@@ -151,10 +154,14 @@
     ["/plaintext-body-no-interceptors" {:get #'hello-plaintext-no-content-type-page}]
     ["/data-as-json" {:get [::data-as-json #'get-edn]}
      ^:interceptors [interceptors/json-body]]
+    ;; /query-method-as-json needs no body-params interceptor here: with-default-interceptors includes it
+    ["/query-method-as-json" {:query [::query-method-as-json #'query-method-params]}
+      ^:interceptors [interceptors/json-body]]
     ["/plaintext-body-with-json-interceptor" {:get #'get-plaintext-edn}
      ^:interceptors [interceptors/json-body]]
     ["/data-as-transit" {:get [::data-as-transit #'get-edn]}
      ^:interceptors [interceptors/transit-json-body]]
+    ;; /transit-params needs no body-params interceptor here: with-default-interceptors includes it
     ["/transit-params" {:post #'transit-params}]
     ["/plaintext-body-with-transit-interceptor" {:get [::plaintext-from-transit #'get-plaintext-edn]}
      ^:interceptors [interceptors/transit-json-body]]]])
@@ -244,6 +251,16 @@
   ;; Explicit request for plain-text content-type is honored by json-body interceptor.
   (let [response (response-for (app) :get "/plaintext-body-with-json-interceptor")]
     (is (= "text/plain" (get-in response [:headers "Content-Type"])))))
+
+(deftest query-method-body-test
+  (let [response (response-for (app) :query "/query-method-as-json"
+                               :headers {"content-type" "application/json"}
+                               :body "{\"a\":1}")]
+    (is (match?
+          {:status  200
+           :headers {"Content-Type" "application/json;charset=UTF-8"}
+           :body    "{\"a\":1}"}
+          response))))
 
 (deftest transit-response-body-test
   (let [response (response-for (app) :get "/data-as-transit")]
