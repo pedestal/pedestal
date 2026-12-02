@@ -10,6 +10,9 @@
   `..`. It now responds with a 404 to any request path containing `..` (even within a file name), as `file-routes`
   already did. Files inside jars were not exposed. The `io.pedestal.http.ring-middlewares/fast-resource` interceptor
   had the same problem; it now ignores such requests. Resolves [#1030](https://github.com/pedestal/pedestal/issues/1030).
+* A table route whose handler is a Var, with no `:route-name`, now takes its route name from the Var, as the quoted
+  symbol it replaces and terse routes do. Previously, with default handler names disabled, such a route failed with
+  "the last interceptor does not have a name and there is no explicit :route-name".
 * Upgrade `transit-clj` to 1.2.372.
 
 ## 0.8.3 - 10 Nov 2026
