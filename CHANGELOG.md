@@ -3,7 +3,7 @@
 
 **NOTE:** Whenever upgrading versions of Pedestal, please be sure to clean your project's `out` or `target` directory.
 
-## 0.8.5 - UNRELEASED
+## 0.8.5 - 2 Dec 2026
 
 * Security fix: the `io.pedestal.http.route/method-param` interceptor (verb smuggling via the `_method` query
   parameter, included by `io.pedestal.http/default-interceptors`) could defeat CSRF protection. With
