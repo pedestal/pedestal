@@ -37,6 +37,11 @@ regardless of background, identity, or experience level.
 
 Primary support is on the [#pedestal channel of Clojurians Slack](https://clojurians.slack.com/archives/C0K65B20P).
 
+## Security
+
+Please don't report security vulnerabilities in public issues; see [our security policy](SECURITY.md) for how to
+report them privately.
+
 ## Contributing
 
 See [the Pedestal Contributor's guide](https://pedestal.io/pedestal/0.8/contributing.html) for details on contributing to Pedestal.
