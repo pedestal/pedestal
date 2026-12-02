@@ -71,11 +71,19 @@
                  :body    ""}
                 (responder :head "/res/index.html")))))
 
-(deftest get-resource-when-path-includes-..-returns-404
+(deftest get-resource-with-..-inside-root-returns-404
   (let [responder (create-responder)]
-
+    (is (some? (io/resource "io/pedestal/public/sub/../index.html"))
+        "sanity check: the classloader would resolve this path to an existing resource")
     (is (match? {:status 404}
-                (responder :get "/res/../res/index.html")))))
+                (responder :get "/res/sub/../index.html")))))
+
+(deftest get-resource-outside-resource-root-via-..-returns-404
+  (let [responder (create-responder)]
+    (is (some? (io/resource "io/pedestal/service/resources_test.clj"))
+        "sanity check: the traversal target exists on the classpath")
+    (is (match? {:status 404}
+                (responder :get "/res/../service/resources_test.clj")))))
 
 (deftest get-resource-does-not-exist
   (let [responder (create-responder)]

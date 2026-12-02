@@ -137,7 +137,8 @@
                         (atom {}))
         path-prefix   (str resource-root "/")]
     (fn [path]
-      (when-let [url (io/resource (str path-prefix path) class-loader')]
+      (when-let [url (and (not (impl/traversal? path))
+                          (io/resource (str path-prefix path) class-loader'))]
         (impl/resource-data url *cache)))))
 
 (defn resource-routes

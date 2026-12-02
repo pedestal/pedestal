@@ -112,7 +112,7 @@
      :response-body   (fn [_] (buffered (.getInputStream jar-file jar-entry)))
      :streamable-body (make-streamable-jar-entry-body jar-file jar-entry)}))
 
-(defn- traversal?
+(defn traversal?
   [path]
   (string/includes? path ".."))
 
