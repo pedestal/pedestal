@@ -136,6 +136,11 @@
 
                    (ws/send! session "hello")
 
+                   ;; The idle timeout is set after :on-open returns, before the message handlers
+                   ;; are added: once the text has arrived, the timeout is set.
+                   (is (= [:text "hello"]
+                          (<event!!)))
+
                    (let [^Session session @*session]
                      (is (= 100000 (.getMaxIdleTimeout session))))))))
 

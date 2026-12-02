@@ -29,13 +29,21 @@ says what to use instead of each removed feature.
 * When writing the response body fails before the response is committed, the client now gets a 500 instead of a 200
   with an empty body, unless the exception analyzer suppresses the exception, as the default one does for a broken pipe.
 
-Other changes:
+## 0.8.4 - 2 Dec 2026
 
-* `ByteBuffer` and `ReadableByteChannel` response bodies now work in any servlet container (for example, in a WAR
-  file), not just with the embedded Jetty connector.
-* A table route whose handler is a Var, and whose handler interceptor has no name of its own (as when default handler
-  names are disabled), gets its route name from the Var, as terse routes do. With default handler names enabled,
-  the name derived from the function still wins.
+* Security fix: `io.pedestal.service.resources/resource-routes` (since 0.8.0) could serve any file in a directory on
+  the classpath (such as `src` or `resources`), not just those under `:resource-root`, via a request path containing
+  `..`. It now responds with a 404 to any request path containing `..` (even within a file name), as `file-routes`
+  already did. Files inside jars were not exposed. The `io.pedestal.http.ring-middlewares/fast-resource` interceptor
+  had the same problem; it now ignores such requests. Resolves [#1030](https://github.com/pedestal/pedestal/issues/1030).
+* A table route whose handler is a Var, with no `:route-name`, now takes its route name from the Var, as the quoted
+  symbol it replaces and terse routes do. Previously, with default handler names disabled, such a route failed with
+  "the last interceptor does not have a name and there is no explicit :route-name".
+* `ByteBuffer` and `ReadableByteChannel` response bodies are now written in any servlet container (such as when
+  deploying a WAR file), by copying them to the response's output stream on a separate thread. Previously only
+  Pedestal's embedded Jetty wrote them: in other containers, such a body produced an empty response, and
+  `resource-routes` and `fast-resource` failed with a 500 for resources at least as large as the response buffer
+  (32 KiB in Jetty), which they send as channels.
 * Upgrade `transit-clj` to 1.2.372.
 
 ## 0.8.3 - 10 Nov 2026

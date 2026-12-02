@@ -35,6 +35,7 @@
             [ring.util.codec :as codec]
             [ring.util.response :as ring-resp]
             [io.pedestal.service.protocols :as sp]
+            [io.pedestal.service.resources.impl :as resources.impl]
             [io.pedestal.http.tracing :as tracing])
   (:import (java.nio.channels FileChannel)
            (java.nio.file OpenOption
@@ -241,6 +242,9 @@
 
   If successful, marks the current tracing span as routed, with a route-name of :fast-resource.
 
+  Requests whose path (after URL decoding) contains \"..\" are ignored, so that resources outside
+  root-path cannot be accessed.
+
   If your container doesn't recognize FileChannel response bodies, this interceptor will cause errors.
 
   Supports a map of options:
@@ -265,9 +269,10 @@
                            path              (-> (str (or root-path "") "/" uri-path)
                                                  (.replace "//" "/")
                                                  (.replaceAll "^/" ""))
-                           resource          (if loader
-                                               (io/resource path loader)
-                                               (io/resource path))
+                           resource          (when-not (resources.impl/traversal? path)
+                                               (if loader
+                                                 (io/resource path loader)
+                                                 (io/resource path)))
                            file-resp         (and resource
                                                   (ring-resp/file-response (.getAbsolutePath ^File (io/as-file resource))
                                                                            opts))

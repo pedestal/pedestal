@@ -112,7 +112,9 @@
      :response-body   (fn [_] (buffered (.getInputStream jar-file jar-entry)))
      :streamable-body (make-streamable-jar-entry-body jar-file jar-entry)}))
 
-(defn- traversal?
+(defn traversal?
+  "Returns true if the path contains \"..\" anywhere; such paths are rejected, as they could
+  escape the file or resource root."
   [path]
   (string/includes? path ".."))
 

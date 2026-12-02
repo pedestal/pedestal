@@ -12,7 +12,8 @@
 ; You must not remove this notice, or any other, from this software.
 
 (ns io.pedestal.http.ring-middlewares-test
-  (:require [io.pedestal.http.ring-middlewares :as m]
+  (:require [clojure.java.io :as io]
+            [io.pedestal.http.ring-middlewares :as m]
             [io.pedestal.interceptor :as i :refer [valid-interceptor?]]
             [ring.middleware.session.memory :as memory]
             [io.pedestal.interceptor.chain :as chain]
@@ -203,6 +204,18 @@
                                          :request-method :post}
                                         (m/fast-resource "/io/pedestal/public"))
                                :response)))))
+
+(deftest fast-resource-ignores-path-traversal
+  (is (some? (io/resource "io/pedestal/http/ring_middlewares_test.clj"))
+      "sanity check: the traversal target exists on the classpath")
+  (doseq [uri ["/../http/ring_middlewares_test.clj"
+               "/%2e%2e/http/ring_middlewares_test.clj"]]
+    (with-mark-routed nil
+                      (is (= nil
+                             (-> (execute {:uri uri}
+                                          (m/fast-resource "/io/pedestal/public"))
+                                 :response))
+                          uri))))
 
 (deftest session-is-valid
   (let [session-key    (str (UUID/randomUUID))

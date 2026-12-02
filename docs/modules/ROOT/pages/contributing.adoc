@@ -61,6 +61,10 @@ start developing.
 
 === Bugs
 
+IMPORTANT: If you've found a security vulnerability, please do not open a public issue;
+https://github.com/pedestal/pedestal/security/advisories/new[report it privately] instead, as described in our
+https://github.com/pedestal/pedestal/security/policy[security policy].
+
 Of course, if you run into any straight-up bugs or weirdness feel free to skip
 the thinking (or at least too much of it) and immediately submit an
 https://github.com/pedestal/pedestal/issues/new[issue].
