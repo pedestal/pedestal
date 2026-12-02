@@ -57,7 +57,7 @@
 (s/def ::verbs (s/map-of ::verb ::verb-action))
 (s/def ::verb (s/or
                 ;; Some definitions are restricted to specific known verbs
-                :builtin #{:any :get :put :post :delete :path :options :head}
+                :builtin #{:any :get :put :post :delete :path :options :head :query}
                 ;; But others are extensible (usually paired with verb smuggling).
                 :other keyword?))
 (s/def ::verb-action (s/or

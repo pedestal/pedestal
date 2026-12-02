@@ -20,7 +20,7 @@ in the table.
 === Route Vector Formats
 
 1. Path string
-2. Verb. Typically one of :any, :get, :put, :post, :delete, :patch, :options, :head
+2. Verb. Typically one of :any, :get, :put, :post, :delete, :patch, :options, :head, :query
 3. Handler or vector of interceptors
 4. (Optional) Route name clause
 5. (Optional) Constraint clause
@@ -113,7 +113,7 @@ increase the complexity of handler logic.
 === HTTP Verb
 
 By default, The verb must be one of the keywords in :any, :get, :put, :post,
-:delete, :patch, :options, or :head. However, you can override the allowed verbs by
+:delete, :patch, :options, :head, or :query. However, you can override the allowed verbs by
 including an options map with the keyword :verb in your route definition. The
 value of :verb is a set of verb keywords you wish to support in the routes. It is
 through this facility that you can specify custom verbs.
@@ -156,4 +156,3 @@ Route name is required unless route name can be deduced from the handler, or fin
 A constraint clause is the keyword :constraints followed by a map.
 
 include::partial$constraints.adoc[]
-

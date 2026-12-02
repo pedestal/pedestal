@@ -34,7 +34,7 @@
   (error ctx (format "additional key %s conflicts with standard route key" k)))
 
 (def ^:private known-options [:app-name :host :port :scheme :verbs :interceptors])
-(def ^:private default-verbs #{:any :get :put :post :delete :patch :options :head})
+(def ^:private default-verbs #{:any :get :put :post :delete :patch :options :head :query})
 
 (defn- make-parse-context
   [opts row route]
@@ -181,4 +181,3 @@
        ;; When passed options and a set, we don't actually know the index numbers.
        ;; This only affects error reporting.
        (map #(route-table-row opts nil %) routes)))))
-

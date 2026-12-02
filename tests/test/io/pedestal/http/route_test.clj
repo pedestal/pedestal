@@ -96,6 +96,9 @@
 (defhandler delete-user
   [_request]
   "delete-user")
+(defhandler query-users
+  [_request]
+  "query-users")
 (defhandler search-form
   [_request]
   "search-form")
@@ -160,8 +163,9 @@
                      :children [{:path  "/child-path"
                                  :verbs {:get trailing-slash}}]}
                     {:path     "/user"
-                     :verbs    {:get  list-users
-                                :post add-user}
+                     :verbs    {:get   list-users
+                                :post  add-user
+                                :query query-users}
                      :children [{:path        "/:user-id"
                                  :constraints {:user-id #"[0-9]+"}
                                  :verbs       {:put update-user}
@@ -221,8 +225,9 @@
     `[[:public "example.com"
        ["/" {:get home-page}
         ["/child-path" {:get trailing-slash}]]
-       ["/user" {:get  list-users
-                 :post add-user}
+       ["/user" {:get   list-users
+                 :post  add-user
+                 :query query-users}
         ["/:user-id"
          ^:constraints {:user-id #"[0-9]+"}
          {:put update-user}
@@ -257,6 +262,7 @@
            "/child-path" {:get trailing-slash}
            "/user"       {:get        list-users
                           :post       add-user
+                          :query      query-users
                           "/:user-id" {:constraints {:user-id #"[0-9]+"}
                                        :put         update-user
                                        ;; Note another limitation of map-routes is the inability to do per-verb constraints
@@ -269,6 +275,7 @@
               "/child-path" {:get trailing-slash}
               "/user"       {:get        list-users
                              :post       add-user
+                             :query      query-users
                              "/:user-id" {:constraints {:user-id #"[0-9]+"}
                                           :put         update-user
                                           ;; Note another limitation of map-routes is the inability to do per-verb constraints
@@ -279,8 +286,9 @@
     [[:public "example.com"
       ["/" {:get home-page}
        ["/child-path" {:get trailing-slash}]]
-      ["/user" {:get  list-users
-                :post add-user}
+      ["/user" {:get   list-users
+                :post  add-user
+                :query query-users}
        ["/:user-id"
         ^:constraints {:user-id #"[0-9]+"}
         {:put update-user}
@@ -315,8 +323,9 @@
       `[[:public "example.com"
          ["/" {:get home-page}
           ["/child-path" {:get trailing-slash}]]
-         ["/user" {:get  list-users
-                   :post add-user}
+         ["/user" {:get   list-users
+                   :post  add-user
+                   :query query-users}
           ["/:user-id"
            ^:constraints {:user-id #"[0-9]+"}
            {:put update-user}
@@ -353,6 +362,7 @@
       ["/child-path" :get trailing-slash]
       ["/user" :get list-users]
       ["/user" :post add-user]
+      ["/user" :query query-users]
       ["/user/:user-id" :get view-user :constraints {:user-id id :view #"long|short"}]
       ["/user/:user-id" :put update-user :constraints {:user-id id}]}
 
@@ -379,6 +389,7 @@
        ["/child-path" :get trailing-slash]
        ["/user" :get list-users]
        ["/user" :post add-user]
+       ["/user" :query query-users]
        ["/user/:user-id" :get view-user :constraints {:user-id #"[0-9]+" :view #"long|short"}]
        ["/user/:user-id" :put update-user :constraints {:user-id #"[0-9]+"}]}
     `#{{:app-name :admin :scheme :https :host "admin.example.com" :port 9999}
@@ -857,6 +868,16 @@
 
 (deftest logout-link
   (are [routes] (= "/logout" ((make-linker routes) ::logout :app-name :public))
+    verbose-routes
+    terse-routes
+    data-routes
+    syntax-quote-data-routes
+    quoted-tabular-routes
+    tabular-routes))
+
+(deftest query-users-link
+  (are [routes] (= "//example.com/user"
+                   ((make-linker routes) ::query-users :app-name :public))
     verbose-routes
     terse-routes
     data-routes
