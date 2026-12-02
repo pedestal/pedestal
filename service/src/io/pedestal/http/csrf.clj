@@ -88,6 +88,9 @@
          stored-token
          (crypto/eq? user-token stored-token))))
 
+;; These methods are exempt from the token check. io.pedestal.http.route/method-param must never
+;; move a request into or out of this set (it only overrides a POST, and never with one of
+;; these), or a smuggled method would bypass the check; keep the two in sync.
 (defn- apply-to-request? [{method :request-method}]
   (contains? #{:get :head :options} method))
 

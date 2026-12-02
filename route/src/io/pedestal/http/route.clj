@@ -166,15 +166,27 @@
 
 ;;; Combined matcher & request handler
 
+(def ^:private safe-methods
+  "Methods that are not expected to change any state, so io.pedestal.http.csrf/anti-forgery
+  does not require a token for them. A smuggled method must never move a request into or out
+  of this set, or the anti-forgery check could be bypassed."
+  #{:get :head :options})
+
 (defn- replace-method
-  "Replace the HTTP method of a request with the value provided at
-  param-path (if provided). Removes the value found at param-path."
+  "Replace the HTTP method of a POST request with the value provided at
+  param-path (if provided), and remove the value found at param-path.
+
+  The request is returned unchanged if it is not a POST, or if the value is a safe
+  method (GET, HEAD, or OPTIONS) or can't be converted to a keyword."
   [param-path request]
-  (if-let [method (get-in request param-path)]
-    (-> request
-        (assoc :request-method (keyword method))
-        (dissoc-in param-path))
-    request))
+  (let [method (when (= :post (:request-method request))
+                 (keyword (get-in request param-path)))]
+    (if (and method
+             (not (contains? safe-methods method)))
+      (-> request
+          (assoc :request-method method)
+          (dissoc-in param-path))
+      request)))
 
 ;;; Linker
 
@@ -338,7 +350,7 @@
   :path-params  | Map             | A map of path parameters only
   :strict-path-params? | Boolean  | When true will throw an exception if all path-params aren't fulfilled for the URL
   :query-params | Map             | A map of query-string parameters only
-  :method-param | Keyword         | Names the query-string parameter in which to place the HTTP method name (used when not :get or :post)
+  :method-param | Keyword         | Names the query-string parameter in which to place the HTTP method name (used when not :get or :post); the URL must then be requested with POST, see [[method-param]]
   :context      | varied          | String, function that returns a string, or symbol that resolves to a function; specifies root context for the URL
   :fragment     | String          | The fragment part of the URL
   :absolute?    | Boolean         | True to force an absolute URL
@@ -570,6 +582,11 @@
   "Returns an interceptor that smuggles HTTP verbs through a value in
   the request. This interceptor must come *after* the interceptor that populates that
   value (e.g. query-params or body-params).
+
+  Only the method of a POST request (such as an HTML form submission) is replaced, and never
+  with :get, :head, or :options; otherwise, the value is ignored. A request
+  from another site can't carry an anti-forgery token, so a link (a GET) must not reach a route
+  for a method that changes state, and a POST must not escape the token check by becoming a GET.
 
   query-param-or-param-path may be one of two things:
 

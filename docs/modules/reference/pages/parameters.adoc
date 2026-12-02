@@ -162,14 +162,18 @@ Browsers (especially older ones) do not have easy ways to handle
 DELETE and PUT requests. Pedestal allows requests to
 link:verb-smuggling.adoc[smuggle verbs] through a query parameter.
 
-If the magic query parameter `_method` is present, then its value will
-be used as the HTTP verb for this request.
+If the magic query parameter `_method` is present in a POST request, then its value will
+be used as the HTTP verb for this request, unless it is GET, HEAD, or OPTIONS.
+The parameter is ignored in any other request, so that it can't be used to
+xref:verb-smuggling.adoc#only-post[bypass CSRF protection].
 
 This substitution is handled by the default interceptor
 api:method-param[ns=io.pedestal.http.route]. It
 occurs before routing, so you can use the correct verbs in your
 routes.
 
-Application code can generate links with verb smuggling via the
+Application code can generate form actions with verb smuggling via
+api:form-action-for-routes[ns=io.pedestal.http.route], or via the
 :method-param option to
-api:url-for-routes[ns=io.pedestal.http.route].
+api:url-for-routes[ns=io.pedestal.http.route]; either way, the URL
+must be the target of a POST, such as the action of a form.

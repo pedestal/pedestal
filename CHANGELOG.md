@@ -5,6 +5,17 @@
 
 ## 0.8.5 - UNRELEASED
 
+* Security fix: the `io.pedestal.http.route/method-param` interceptor (verb smuggling via the `_method` query
+  parameter, included by `io.pedestal.http/default-interceptors`) could defeat CSRF protection. With
+  `:io.pedestal.http/enable-csrf`, the `anti-forgery` interceptor runs before `method-param`, so a GET request
+  with `?_method=post` (or `put`, `delete`, ...), such as a link or an image on another site, which carries no token,
+  passed the check as a GET and was then routed to the route for the smuggled method. Conversely, when `anti-forgery`
+  runs after `method-param` (such as in a route's interceptors), a POST request with `?_method=get` (or `head`,
+  `options`) skipped the check. `method-param` now only replaces the method of a POST request, and never with GET,
+  HEAD, or OPTIONS; a link to a URL containing `_method` is now handled as a GET, so use a form whose method is POST
+  instead (see `io.pedestal.http.route/form-action-for-routes`). A value that can't be a method (such as when
+  `_method` is repeated) is now ignored, rather than setting the `:request-method` to nil.
+
 ## 0.8.4 - 2 Dec 2026
 
 * Security fix: `io.pedestal.service.resources/resource-routes` (since 0.8.0) could serve any file in a directory on

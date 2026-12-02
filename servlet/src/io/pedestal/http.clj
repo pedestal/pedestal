@@ -212,7 +212,8 @@
     is not added. Default is nil.
   * :resource-path: Resource path (on the classpath) used as root by the [[resource]] interceptor; If nil, no interceptor
     is added. Default is nil. Alternately, include [[resource-routes]] in the :routes key.
-  * :method-param-name: Query string parameter used to set the current HTTP verb. Default is `_method`.
+  * :method-param-name: Query string parameter used to set the HTTP verb of a POST request
+    (see [[io.pedestal.http.route/method-param]]). Default is `_method`.
   * :allowed-origins: Determines what origins are allowed for the [[allow-origin]] interceptor. If
      nil, this interceptor is not added. Default is nil.
   * :not-found-interceptor: Interceptor to use when returning a not found response. Default is
