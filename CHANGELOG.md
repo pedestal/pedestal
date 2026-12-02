@@ -10,6 +10,14 @@
   `..`. It now responds with a 404 to any request path containing `..` (even within a file name), as `file-routes`
   already did. Files inside jars were not exposed. The `io.pedestal.http.ring-middlewares/fast-resource` interceptor
   had the same problem; it now ignores such requests. Resolves [#1030](https://github.com/pedestal/pedestal/issues/1030).
+* A table route whose handler is a Var, with no `:route-name`, now takes its route name from the Var, as the quoted
+  symbol it replaces and terse routes do. Previously, with default handler names disabled, such a route failed with
+  "the last interceptor does not have a name and there is no explicit :route-name".
+* `ByteBuffer` and `ReadableByteChannel` response bodies are now written in any servlet container (such as when
+  deploying a WAR file), by copying them to the response's output stream on a separate thread. Previously only
+  Pedestal's embedded Jetty wrote them: in other containers, such a body produced an empty response, and
+  `resource-routes` and `fast-resource` failed with a 500 for resources at least as large as the response buffer
+  (32 KiB in Jetty), which they send as channels.
 * Upgrade `transit-clj` to 1.2.372.
 
 ## 0.8.3 - 10 Nov 2026
