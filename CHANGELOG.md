@@ -3,7 +3,7 @@
 
 **NOTE:** Whenever upgrading versions of Pedestal, please be sure to clean your project's `out` or `target` directory.
 
-## 0.8.4 - UNRELEASED
+## 0.8.4 - 2 Dec 2026
 
 * Security fix: `io.pedestal.service.resources/resource-routes` (since 0.8.0) could serve any file in a directory on
   the classpath (such as `src` or `resources`), not just those under `:resource-root`, via a request path containing
