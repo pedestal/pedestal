@@ -85,6 +85,13 @@
     (is (match? {:status 404}
                 (responder :get "/res/../service/resources_test.clj")))))
 
+(deftest get-resource-outside-resource-root-via-encoded-..-returns-404
+  (let [responder (create-responder)]
+    (is (some? (io/resource "io/pedestal/service/resources_test.clj"))
+        "sanity check: the traversal target exists on the classpath")
+    (is (match? {:status 404}
+                (responder :get "/res/%2e%2e/service/resources_test.clj")))))
+
 (deftest get-resource-does-not-exist
   (let [responder (create-responder)]
     (is (match? {:status 404}
@@ -168,9 +175,17 @@
 
 (deftest get-file-when-path-contains-..-returns-404
   (let [responder (create-responder)]
-
+    (is (.exists (io/file "file-root/../deps.edn"))
+        "sanity check: the traversal target exists")
     (is (match? {:status 404}
-                (responder :get "/file/../res/index.html")))))
+                (responder :get "/file/../deps.edn")))))
+
+(deftest get-file-when-path-contains-encoded-..-returns-404
+  (let [responder (create-responder)]
+    (is (.exists (io/file "file-root/../deps.edn"))
+        "sanity check: the traversal target exists")
+    (is (match? {:status 404}
+                (responder :get "/file/%2e%2e/deps.edn")))))
 
 (deftest get-file-in-sub-directory
   (let [responder   (create-responder)

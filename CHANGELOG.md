@@ -5,6 +5,11 @@
 
 ## 0.8.4 - UNRELEASED
 
+* Security fix: `io.pedestal.service.resources/resource-routes` (since 0.8.0) could serve any file in a directory on
+  the classpath (such as `src` or `resources`), not just those under `:resource-root`, via a request path containing
+  `..`. It now responds with a 404 to any request path containing `..` (even within a file name), as `file-routes`
+  already did. Files inside jars were not exposed. The `io.pedestal.http.ring-middlewares/fast-resource` interceptor
+  had the same problem; it now ignores such requests. Resolves [#1030](https://github.com/pedestal/pedestal/issues/1030).
 * Upgrade `transit-clj` to 1.2.372.
 
 ## 0.8.3 - 10 Nov 2026
