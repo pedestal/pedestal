@@ -1228,7 +1228,7 @@
                         (route/url-for :my-route))))
 
 (deftest method-param-test
-  (let [context {:request {:request-method :get}}]
+  (let [context {:request {:request-method :post}}]
     (is (= {:request {:request-method :delete}}
            ((:enter (route/method-param))
             (assoc-in context [:request :query-params :_method] "delete")))
@@ -1241,6 +1241,35 @@
            ((:enter (route/method-param [:body-params "_method"]))
             (assoc-in context [:request :body-params "_method"] "put")))
         "is configurable to extract method from any path in request")))
+
+(deftest method-param-only-overrides-post-test
+  ;; A smuggled method must not move a request between the methods that anti-forgery
+  ;; does not check (GET, HEAD, OPTIONS) and those it does, in either direction.
+  (let [enter   (:enter (route/method-param))
+        smuggle (fn [method value]
+                  (:request (enter {:request {:request-method method
+                                              :query-params   {:_method value}}})))]
+    (testing "a POST can become any other method, including a custom verb"
+      (are [value method] (= {:request-method method} (smuggle :post value))
+        "put" :put
+        "patch" :patch
+        "delete" :delete
+        "stats" :stats
+        :delete :delete))
+    (testing "only a POST is overridden"
+      (are [method] (= {:request-method method :query-params {:_method "delete"}}
+                       (smuggle method "delete"))
+        :get :head :options :put :patch :delete))
+    (testing "a POST does not become a safe method"
+      (are [value] (= {:request-method :post :query-params {:_method value}}
+                      (smuggle :post value))
+        "get" "head" "options" :get))
+    (testing "a value that is not a method name is ignored"
+      (are [value] (= {:request-method :post :query-params {:_method value}}
+                      (smuggle :post value))
+        ;; _method repeated in the query string
+        ["delete" "put"]
+        42))))
 
 ;; Issue 314 - url-for-routes doesn't let you specify a default
 ;; app-name option value

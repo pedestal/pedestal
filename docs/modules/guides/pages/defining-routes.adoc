@@ -499,6 +499,8 @@ can be modified when an `url-for` or `form-action` function is created
 or when it is invoked.
 
 The `_method` parameter is used for xref:reference:verb-smuggling.adoc[verb smuggling].
+It only takes effect on a POST request, so a URL containing it must be the target of a form,
+not of a link.
 
 == Using Routes in a Service
 

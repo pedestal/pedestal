@@ -14,6 +14,7 @@
             [io.pedestal.connector.test :as test]
             [io.pedestal.http.jetty :as jetty]
             [io.pedestal.http.ring-middlewares :as rm]
+            [io.pedestal.http.route :as route]
             [clojure.test :refer [deftest is are testing]]
             [io.pedestal.http.csrf :as csrf]
             [clojure.string :as s]))
@@ -222,3 +223,61 @@
         [cookie2 token2] (response->cookie&token (:headers resp))]
     (is (nil? cookie2))
     (is (not= token token2))))
+
+(defn ^:private make-app
+  "A connector for the routes with the default interceptors, then method-param (verb smuggling)
+  before routing. With :csrf? true, a session and anti-forgery come before method-param, as for an
+  application that protects all of its routes, so anti-forgery sees the request's original method."
+  [routes & {:keys [csrf?]}]
+  (-> (conn/default-connector-map -1)
+      (conn/with-default-interceptors :session-options (when csrf? {}))
+      (conn/with-interceptor (when csrf? (csrf/anti-forgery)))
+      (conn/with-interceptor (route/method-param))
+      (conn/with-routes routes)
+      (jetty/create-connector nil)))
+
+(deftest method-override-on-get-does-not-bypass-csrf
+  ;; A cross-site GET (a link, an <img>, a top-level navigation) carries no token;
+  ;; it must not reach a state-changing route by overriding the method with _method.
+  (let [*calls  (atom [])
+        handler (fn [request]
+                  (swap! *calls conj [(:request-method request) (:uri request)])
+                  {:status 200 :body success-msg :headers {}})
+        app     (make-app #{["/transfer" :post handler :route-name ::transfer]
+                            ["/account" :delete handler :route-name ::delete-account]}
+                          :csrf? true)]
+
+    (testing "sanity check: the state-changing routes require a token"
+      (is (= 403 (:status
+                          (response-for app :post "/transfer"))))
+      (is (= 403 (:status (response-for app :delete "/account")))))
+    (testing "a GET without a token cannot reach them through _method"
+      (is (not= 200 (:status (response-for app :get "/transfer?_method=post"))))
+      (is (not= 200 (:status (response-for app :get "/account?_method=delete")))))
+    (is (= [] @*calls)
+        "no state-changing handler ran without a valid token")))
+
+(deftest method-override-on-post-does-not-bypass-csrf
+  ;; Here, anti-forgery is a route interceptor, so it sees the method after _method is applied;
+  ;; a cross-site POST (a form) must not escape the token check by becoming a safe method.
+  (let [app (make-app request-handling-routes)]
+    (are [method] (= 403 (:status (response-for app :post (str url "?_method=" method))))
+      "get"
+      "head"
+      "options")))
+
+(deftest method-override-on-post-with-valid-token
+  (let [*calls  (atom [])
+        handler (fn [request]
+                  (swap! *calls conj (:request-method request))
+                  {:status 200 :body success-msg :headers {}})
+        ;; Relays the token, as a page containing the form would
+        form    (fn [request]
+                  {:status 200 :body "" :headers {"csrf-token" (csrf/anti-forgery-token request)}})
+        app     (make-app #{["/account" :get form :route-name ::account-form]
+                            ["/account" :delete handler :route-name ::delete-account]}
+                          :csrf? true)
+        [cookie token] (response->cookie&token (response-for app :get "/account"))]
+    (is (= 200 (:status (response-for app :post "/account?_method=delete"
+                                      :headers {"cookie" cookie "x-csrf-token" token}))))
+    (is (= [:delete] @*calls))))
