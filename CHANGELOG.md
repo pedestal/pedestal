@@ -8,6 +8,11 @@
 Pedestal 1.0 removes what 0.8 deprecated. The [deprecations page](https://pedestal.io/pedestal/1.0/deprecations.html)
 says what to use instead of each removed feature.
 
+From 1.0, Pedestal follows semantic versioning: public API is deprecated first, and removed only in 2.0.
+The [API stability page](https://pedestal.io/pedestal/1.0/api-stability.html) says what is public (what the API
+documentation shows, with a few listed exceptions) and what is internal (namespaces named `impl` or `internal`, and
+anything marked `^:no-doc`), which may change in any release.
+
 *BREAKING CHANGES:*
 
 * Removed the `io.pedestal.http` namespace (the service map API), together with `io.pedestal.http.specs` and

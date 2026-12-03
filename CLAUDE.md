@@ -303,6 +303,9 @@ Use `io.pedestal.connector.test/response-for` to test interceptor chains:
 
 - Core protocol definitions and specs use `io.pedestal.X` namespaces
 - Implementation details under `io.pedestal.X.impl`
+- Public API is what Codox shows; namespaces with an `impl` or `internal` segment, and anything marked `^:no-doc`,
+  are internal (see `docs/modules/ROOT/pages/api-stability.adoc`, including its exceptions). From 1.0, public API is
+  deprecated first and removed only in 2.0
 - HTTP-related code under `io.pedestal.http.*` (for example `io.pedestal.http.route`, `io.pedestal.http.jetty`); the `io.pedestal.http` namespace itself no longer exists
 - Test code mirrors source structure under `tests/test`
 

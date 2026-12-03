@@ -99,6 +99,12 @@
         codox-config   (cond-> {:metadata     {:doc/format :markdown}
                                 :name         (str (name group-name) " libraries")
                                 :version      version
+                                ;; Only the public API is documented (see docs/modules/ROOT/pages/api-stability.adoc):
+                                ;; namespaces with an impl or internal segment are internal, except
+                                ;; io.pedestal.http.impl.servlet-interceptor, whose internal vars are ^:no-doc.
+                                ;; Strings match a namespace name exactly.
+                                :namespaces   [#"^(?!.*\.(impl|internal)(\.|$))"
+                                               "io.pedestal.http.impl.servlet-interceptor"]
                                 :source-paths (mapv #(str % "/src") module-dirs)
                                 :source-uri   "https://github.com/pedestal/pedestal/blob/{version}/{filepath}#L{line}"}
                          output-path (assoc :output-path output-path))

@@ -12,7 +12,11 @@
 ; You must not remove this notice, or any other, from this software.
 
 (ns io.pedestal.http.impl.servlet-interceptor
-  "Interceptors for adapting the Java HTTP Servlet interfaces."
+  "Interceptors for adapting the Java HTTP Servlet interfaces.
+
+  Despite its name, this namespace is part of Pedestal's public API: the [[WriteableBody]] and
+  [[WriteableBodyAsync]] protocols, [[default-exception-analyzer]], and [[http-interceptor-service-fn]].
+  Its other vars are internal."
   (:require [clojure.java.io :as io]
             [io.pedestal.service.protocols :as sp]
             [clojure.core.async :as async]
@@ -148,7 +152,14 @@
 (def ^:private async-write-errors-fn (metrics/counter ::async-write-errors nil))
 
 (defprotocol WriteableBodyAsync
-  (write-body-async [body servlet-response resume-chan context]))
+  "Writes a response body asynchronously. A body that satisfies this protocol is written with
+  `write-body-async` rather than through [[WriteableBody]].
+
+  Pedestal extends this protocol to core.async channels, ByteBuffer and ReadableByteChannel."
+  (write-body-async [body servlet-response resume-chan context]
+    "Starts writing `body` to the servlet response. Once the body is written, puts `context` on
+    the core.async channel `resume-chan` (with the error attached by
+    io.pedestal.interceptor.chain/with-error, if writing failed), then closes it."))
 
 (extend-protocol WriteableBodyAsync
 
@@ -202,7 +213,7 @@
     :else
     (throw (ex-info "Invalid header value" {:value vs}))))
 
-(defn set-response
+(defn ^:no-doc set-response
   ([^HttpServletResponse servlet-resp resp-map]
    (let [{:keys [status headers]} resp-map]
      (.setStatus servlet-resp status)
@@ -372,7 +383,7 @@
        :error (fn [context exception]
                 (error-stylobate exception-analyzer context exception))})))
 
-(def ring-response
+(def ^:no-doc ring-response
   "An interceptor which transmits a Ring specified response map to an
   HTTP response.
 
@@ -386,7 +397,7 @@
      :leave leave-ring-response
      :error error-ring-response}))
 
-(def apply-default-content-type
+(def ^:no-doc apply-default-content-type
   "An interceptor that will apply a default content type header,
   if none has been supplied, and a default can be identified from
   the response body."
@@ -435,7 +446,7 @@
   Servlet.service method. It executes the interceptors (which must be
   already converted into Interceptor records) on an initial
   context map containing :servlet, :servlet-config, :servlet-request,
-  and :servlet-response. The [[stylobate]] and [[ring-response]] interceptors
+  and :servlet-response. Pedestal's stylobate and ring-response interceptors
   are prepended to the sequence of interceptors.
 
   Options:
