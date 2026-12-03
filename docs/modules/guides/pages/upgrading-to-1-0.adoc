@@ -1,46 +1,61 @@
 = Upgrading to Pedestal 1.0
 :default_api_ns: io.pedestal.connector
 
-Pedestal 1.0 removes the functionality that Pedestal 0.8 deprecated, and from now on follows semantic versioning:
-see xref:ROOT:api-stability.adoc[] for what that covers.
-This guide explains how to move an application from 0.8 to 1.0, with short before and after examples.
-The xref:ROOT:deprecations.adoc#pedestal-1-0[Removed in Pedestal 1.0] section of the deprecations page
-lists every removed function and what replaces it.
+Pedestal 1.0 removes what Pedestal 0.8 deprecated.
 
 [#path]
-== The recommended path
+== How to upgrade
 
-. Upgrade to the latest 0.8 release (0.8.5) first, and clean your `target` (or `out`) directory.
-. Run your application and its tests, and fix each deprecation warning. Since 0.8.3, the warning for each
-  feature that 1.0 removes names its replacement, and links to its section of the deprecations page.
-  Warnings are printed the first time the deprecated code runs, so run all of your tests, and don't
-  xref:reference:config.adoc#suppress-deprecation-warnings[suppress deprecation warnings] while you do this.
-. Then upgrade every `io.pedestal` dependency to 1.0 (all at the same version), clean your `target` directory again,
-  and run your tests.
+. Upgrade to the latest 0.8 release (0.8.5), run your tests, and fix each deprecation warning.
+  Each warning names the replacement and links to the xref:ROOT:deprecations.adoc#pedestal-1-0[deprecations page].
+. Upgrade every `io.pedestal` dependency to 1.0, clean your `target` directory, and run your tests again.
 
-Some removals print no warning in 0.8, so search your code for them:
+0.8 doesn't warn about quoted symbols in routes, edn-response, exception-debug, implementations of
+`default-content-type`, io.pedestal.http.specs, io.pedestal.http.jetty.container, or the server function of
+io.pedestal.http.jetty; search your code for these.
 
-- Quoted symbols in routes, such as `+`#{["/hello" :get hello]}+` (see <<quoted-routes>>); quoted expressions,
-  such as `(body-params/body-params)`, do print a warning.
-- edn-response in io.pedestal.http.response, and exception-debug (see <<other>>).
-- Implementations of the `default-content-type` function of the `WriteableBody` protocol (see <<default-content-type>>).
-- The io.pedestal.http.specs and io.pedestal.http.jetty.container namespaces, and the server function of
-  io.pedestal.http.jetty.
+[#removed]
+== What was removed
 
-In 1.0, code that still uses a removed namespace or function fails to compile, and quoted symbols or expressions in
-routes fail when the routes are expanded. The removed options that would otherwise be silently ignored (the
-:websockets key, the :insecure-ssl? Jetty option, and the :array-coerce-fn JSON option) throw an exception that names
-the replacement.
+[cols="1,2"]
+|===
+| Removed | Use instead
 
-Libraries built on Pedestal may need a release for 1.0; check those you depend on.
+| The service map API (io.pedestal.http)
+| A connector; see <<connector>> and xref:ROOT:deprecations.adoc#io-pedestal-http[Deprecations]
+| io.pedestal.test
+| api:*[ns=io.pedestal.connector.test]; see <<testing>> and xref:ROOT:deprecations.adoc#io-pedestal-test[Deprecations]
+| The ::http/websockets key, add-endpoint, add-endpoints
+| A route that ends with api:websocket-interceptor[ns=io.pedestal.service.websocket];
+  see xref:ROOT:deprecations.adoc#websockets[Deprecations]
+| start-event-stream, sse-setup
+| api:start-stream[ns=io.pedestal.http.sse], called from your own interceptor;
+  see xref:ROOT:deprecations.adoc#server-sent-events[Deprecations]
+| Quoted symbols and expressions in routes
+| A Var (`#'hello`) or the function; call an expression when the routes are defined;
+  see xref:ROOT:deprecations.adoc#quoted-routes[Deprecations]
+| edn-response
+| The data as the response :body; see xref:ROOT:deprecations.adoc#io-pedestal-http[Deprecations]
+| exception-debug
+| api:uncaught-exception[ns=io.pedestal.connector.dev]; see xref:ROOT:deprecations.adoc#add-satisfies-constraints[Deprecations]
+| add-satisfies-constraints?
+| No replacement; see xref:ROOT:deprecations.adoc#add-satisfies-constraints[Deprecations]
+| The default-content-type function of `WriteableBody`
+| Remove it from your implementations, and set the Content-Type header in your responses;
+  see xref:ROOT:deprecations.adoc#add-satisfies-constraints[Deprecations]
+| The :insecure-ssl? Jetty option
+| `:sni-host-check?`, with the opposite value; see xref:ROOT:deprecations.adoc#insecure-ssl[Deprecations]
+| The :array-coerce-fn JSON parser option
+| The :value-fn option of api:custom-json-parser[ns=io.pedestal.http.body-params];
+  see xref:ROOT:deprecations.adoc#array-coerce-fn[Deprecations]
+| io.pedestal.http.jetty.util
+| Jetty's API, for example in a :context-configurator function; see xref:ROOT:deprecations.adoc#jetty-util[Deprecations]
+| servlet-init, servlet-service, servlet-destroy
+| The `ConnectorServlet` with api:create-bridge[ns=io.pedestal.connector.servlet]; see xref:war-deployment.adoc[]
+|===
 
 [#connector]
 == From the service map to a connector
-
-The service map API (the io.pedestal.http namespace) was removed. A _connector map_, built with
-api:*[ns=io.pedestal.connector], defines the application, and a _connector_, such as
-api:create-connector[ns=io.pedestal.http.jetty], runs it; see xref:reference:connector.adoc[] and
-xref:reference:connector-map.adoc[].
 
 Before (0.8):
 
@@ -81,126 +96,27 @@ After (1.0):
   (conn/start! (create-connector)))
 ----
 
-api:start![] returns the connector; pass it to api:stop![] to stop it.
+See xref:reference:connector-map.adoc[] for the options.
 
-Where each service map key goes:
-
-[cols="1,2"]
-|===
-| Service map key | With a connector
-
-| ::http/port, ::http/host
-| The arguments of api:default-connector-map[] (the host defaults to "localhost", as before)
-
-| ::http/type
-| The function that creates the connector: api:create-connector[ns=io.pedestal.http.jetty] or
-  api:create-connector[ns=io.pedestal.http.http-kit]
-
-| ::http/routes
-| api:with-routes[]; see also difference 4 in <<differences>>
-
-| ::http/router, ::http/join?, ::http/initial-context, ::http/container-options
-| The :router, :join?, :initial-context, and :container-options keys of the connector map
-
-| ::http/allowed-origins, ::http/enable-session, ::http/secure-headers, ::http/ext-mime-types
-| The :allowed-origins, :session-options, :secure-headers, and :extra-mime-types options of
-  api:with-default-interceptors[]
-
-| ::http/enable-csrf, ::http/method-param-name
-| Add the interceptors yourself: see <<csrf>>
-
-| ::http/resource-path, ::http/file-path
-| api:resource-routes[ns=io.pedestal.service.resources] or api:file-routes[ns=io.pedestal.service.resources],
-  passed to api:with-routes[] with your routes; see xref:reference:resources.adoc[]
-
-| ::http/not-found-interceptor, ::http/request-logger, ::http/tracing, ::http/path-params-decoder
-| No option: list your interceptors with api:with-interceptor[] and api:with-interceptors[]
-  instead of calling api:with-default-interceptors[]
-
-| ::http/interceptors
-| api:with-interceptors[]
-
-| ::http/websockets
-| A routed WebSocket: see <<websockets>>
-|===
-
-[#csrf]
-=== Anti-forgery (CSRF) and method-param
-
-api:with-default-interceptors[] doesn't include the anti-forgery interceptor or the method-param interceptor
-(which reads the method of a POST request from the _method query parameter), which the service map added for
-::http/enable-csrf and ::http/method-param-name. Add them yourself, after the default interceptors, with
-anti-forgery before method-param, so that a request is checked under the method it was sent with.
-Anti-forgery needs a session, so pass the :session-options option.
-
-Before (0.8):
-
-[source,clojure]
-----
-(def service-map
-  {::http/routes         service/routes
-   ::http/type           :jetty
-   ::http/port           8080
-   ::http/enable-session {}
-   ::http/enable-csrf    {}})
-----
-
-After (1.0):
-
-[source,clojure]
-----
-(ns myapp.server
-  (:require [io.pedestal.connector :as conn]
-            [io.pedestal.http.csrf :as csrf]
-            [io.pedestal.http.jetty :as jetty]
-            [io.pedestal.http.route :as route]
-            [myapp.service :as service]))
-
-(defn create-connector
-  []
-  (-> (conn/default-connector-map 8080)
-      (conn/with-default-interceptors :session-options {})
-      (conn/with-interceptor (csrf/anti-forgery))
-      (conn/with-interceptor (route/method-param))
-      (conn/with-routes service/routes)
-      (jetty/create-connector nil)))
-----
-
-Pass the map you gave ::http/enable-csrf to api:anti-forgery[ns=io.pedestal.http.csrf], and the parameter name you
-gave ::http/method-param-name to api:method-param[ns=io.pedestal.http.route]. If your application doesn't use
-method-param (most don't), leave it out.
+api:with-default-interceptors[] doesn't add anti-forgery (CSRF) or method-param: add
+api:anti-forgery[ns=io.pedestal.http.csrf] and api:method-param[ns=io.pedestal.http.route] yourself, after the
+default interceptors, with anti-forgery first.
 
 [#differences]
-=== Differences to expect
+=== Differences
 
-These differences between the service map and a connector are the ones applications usually run into:
-
-. In tests, api:response-for[ns=io.pedestal.connector.test] throws an exception that no interceptor handles,
-  where io.pedestal.test answered with a 500 response. A running connector still answers with a 500.
-. api:with-default-interceptors[] includes the api:body-params[ns=io.pedestal.http.body-params] interceptor
-  (the service map's default interceptors didn't). Remove body-params from your routes: when it runs twice, the
-  second one fails, as the request body has already been read ("Stream closed").
-. api:response-for[ns=io.pedestal.connector.test] passes request header names as given, without converting them to
-  lower case: use lower-case names, such as `"content-type"`. With `"Content-Type"`, the request's :content-type is
-  nil, so the body isn't parsed.
-. api:with-routes[] takes route specifications, not a routing table (the result of
-  api:expand-routes[ns=io.pedestal.http.route]), which fails with "Value does not satisfy
-  io.pedestal.http.route/ExpandableRoutes". Pass a routing table to api:router[ns=io.pedestal.http.route] instead:
-  `(conn/with-interceptors connector-map [(route/router routing-table) route/path-params-decoder])`.
-. api:with-default-interceptors[] has fewer options than the service map; see the table above. Note that
-  `:secure-headers nil` now means the default secure headers: to leave them out, list your own interceptors.
-. The :configure callback of a routed WebSocket is called for each upgrade request, not once when the server starts.
-. api:create-connector[ns=io.pedestal.http.jetty] doesn't return Jetty's `Server` (the service map had it under
-  :io.pedestal.http.jetty/server). Use the :configurator container option, a function that is passed the `Server`
-  and returns it. Jetty's container options go under the :container-options key, in the connector map or in the
-  second argument of create-connector: a container option at the top level, such as `{:configurator f}`, is ignored.
+- api:response-for[ns=io.pedestal.connector.test] throws an exception that no interceptor handles, instead of
+  returning a 500.
+- api:with-default-interceptors[] includes body-params; remove it from your routes, or the request fails with
+  "Stream closed".
+- api:response-for[ns=io.pedestal.connector.test] doesn't lower-case header names: use `"content-type"`.
+- api:with-routes[] takes route specifications; pass a routing table to api:router[ns=io.pedestal.http.route].
+- `:secure-headers nil` means the default secure headers.
+- The :configure callback of a WebSocket is called for each upgrade request.
+- Jetty options go under :container-options; at the top level they are ignored.
 
 [#testing]
-== Testing: io.pedestal.test
-
-io.pedestal.test was replaced by api:*[ns=io.pedestal.connector.test], whose
-api:response-for[ns=io.pedestal.connector.test] is passed a connector, which doesn't need to be started;
-see xref:unit-testing.adoc[].
+== Testing
 
 Before (0.8):
 
@@ -214,7 +130,7 @@ Before (0.8):
 (response-for service-fn :get "/hello")
 ----
 
-After (1.0):
+After (1.0), with a connector that doesn't need to be started:
 
 [source,clojure]
 ----
@@ -222,171 +138,12 @@ After (1.0):
          '[myapp.server :as server])
 
 (response-for (server/create-connector) :get "/hello")
-
-(response-for (server/create-connector) :post "/orders"
-              :headers {"content-type" "application/json"}
-              :body "{\"item\": 1}")
 ----
-
-The second request shows a lower-case header name (difference 3 above).
-
-[#quoted-routes]
-== Quoted routes
-
-Pedestal 1.0 no longer resolves symbols or evaluates lists in route specifications and interceptor lists; they
-usually came from syntax-quoting the routes. Use a Var (`#'hello`), which gives the same route name as the symbol
-(here, :myapp.service/hello), or the function itself. For an expression that returns an interceptor, such as
-`(body-params/body-params)`, remove the quote, so that it's called when the routes are defined.
-
-Before (0.8):
-
-[source,clojure]
-----
-(def routes
-  `#{["/hello" :get hello]})
-----
-
-After (1.0):
-
-[source,clojure]
-----
-(def routes
-  #{["/hello" :get #'hello]})
-----
-
-[#websockets]
-== WebSockets
-
-The :io.pedestal.http/websockets key and add-endpoint and add-endpoints in io.pedestal.websocket were removed.
-A WebSocket is now a `:get` route whose last interceptor is created by
-api:websocket-interceptor[ns=io.pedestal.service.websocket], so that the route's other interceptors (such as
-authentication) run before the upgrade; see xref:reference:websockets.adoc[].
-
-The callbacks change: they receive a api:WebSocketChannel[ns=io.pedestal.service.websocket], not a Jakarta
-`Session`. :on-open is passed the channel and the request map, and returns a _process object_, which is passed to
-the other callbacks; :on-close receives a keyword for the close reason; there is no :on-error callback;
-and :idle-timeout-ms is now :max-idle-timeout.
-
-Before (0.8):
-
-[source,clojure]
-----
-(def service-map
-  {::http/routes     routes
-   ::http/type       :jetty
-   ::http/port       8080
-   ::http/websockets {"/ws/echo" {:on-open (fn [session _config]
-                                             session)
-                                  :on-text (fn [session text]
-                                             (.sendText (.getBasicRemote session) text))}}})
-----
-
-After (1.0):
-
-[source,clojure]
-----
-(ns myapp.service
-  (:require [io.pedestal.service.websocket :as ws]))
-
-(def echo-websocket
-  (ws/websocket-interceptor ::echo
-                            {:on-open  (fn [channel _request]
-                                         ;; The return value is the process object, passed to the other callbacks
-                                         channel)
-                             :on-text  (fn [channel _process text]
-                                         (ws/send-text! channel text))
-                             :on-close (fn [_channel _process _reason]
-                                         nil)}))
-
-(def routes
-  #{["/ws/echo" :get echo-websocket]})
-----
-
-[#sse]
-== Server-sent events
-
-start-event-stream and sse-setup were removed: call api:start-stream[ns=io.pedestal.http.sse] from your own
-interceptor; see xref:reference:server-sent-events.adoc[]. The ready function is called with the same arguments
-(the event channel and the context). start-event-stream sent a heartbeat every 10 seconds by default; start-stream
-sends one every second, unless you pass the delay, as below.
-
-Before (0.8):
-
-[source,clojure]
-----
-(def routes
-  #{["/events" :get (sse/start-event-stream send-events) :route-name ::events]})
-----
-
-After (1.0):
-
-[source,clojure]
-----
-(def events
-  {:name  ::events
-   :enter (fn [context]
-            (sse/start-stream send-events context 10))})
-
-(def routes
-  #{["/events" :get events]})
-----
-
-[#other]
-== Other removals
-
-edn-response::
-Use the data as the response body: `{:status 200 :body data}` instead of `(edn-response data)`. A collection, or a
-simple value such as a keyword or number, is written as EDN, with the content type `application/edn`
-(edn-response used `application/edn;charset=UTF-8`).
-
-exception-debug::
-Use api:uncaught-exception[ns=io.pedestal.connector.dev], or api:optionally-with-dev-mode-interceptors[], which adds
-it in xref:reference:dev-mode.adoc[development mode].
-
-add-satisfies-constraints?::
-No replacement; only Pedestal's routers needed it.
-
-[#default-content-type]
-The default-content-type function of WriteableBody::
-Remove it from your implementations of the `WriteableBody` protocol (a `deftype` or `defrecord` that still
-defines it fails to compile); Pedestal stopped calling it in 0.8.3. Set the Content-Type header in the responses that
-use your type. Otherwise, extend the `ResponseMime` protocol (in io.pedestal.response-mime) to your type, as
-Pedestal does for its own types: since 0.8.3, a response whose body has a type that `ResponseMime` doesn't know,
-and that sets no Content-Type, fails with a 500.
-
-The :insecure-ssl? Jetty option::
-Use the :sni-host-check? container option, with the opposite value: `:insecure-ssl? true` becomes
-`:sni-host-check? false`.
-
-The :array-coerce-fn JSON parser option::
-Use the :value-fn option of api:custom-json-parser[ns=io.pedestal.http.body-params], which is passed each key and
-value: for example, `(body-params/custom-json-parser :value-fn (fn [k v] (if (= k :tags) (set v) v)))` reads the
-:tags array as a set.
-
-io.pedestal.http.jetty.util::
-No replacement; use Jetty's API directly, for example in a function passed as the :context-configurator
-container option. io.pedestal.http.jetty.container is now internal.
-
-WAR deployment (servlet-init, servlet-service, servlet-destroy)::
-Use the `ConnectorServlet` with api:create-bridge[ns=io.pedestal.connector.servlet]; see
-xref:war-deployment.adoc[].
 
 [#behavior]
 == Behavior changes
 
-Unnamed interceptors::
-An interceptor without a :name now gets one automatically, derived from its function (0.8 printed a deprecation
-warning). The derived name appears in logs, traces, and error messages, including the :interceptor value of the
-exception data; it never changes a route name. To choose the name, add a :name key (a namespaced keyword), or use
-api:definterceptor[ns=io.pedestal.interceptor].
-
-A failed body write::
-When writing the response body fails before the response is committed (before anything is sent to the client),
-the client now gets a 500, instead of a 200 with an empty body. A failure the exception analyzer suppresses, such as
-a broken pipe with the default analyzer, doesn't change the response.
-
-Function bodies (since 0.8.3)::
-A response whose body is a function, and that sets no Content-Type, gets the content type
-`application/octet-stream` (before 0.8.3, it had no Content-Type header). Browsers may then download the response
-instead of displaying it: set the Content-Type header in such responses, for example to `text/html`.
-This change, from https://github.com/pedestal/pedestal/pull/903[#903], was not in the 0.8.3 release notes.
+- An interceptor without a :name gets one derived from its function; route names don't change.
+- When writing the response body fails before the response is committed, the client gets a 500, not an empty 200.
+- A function body without a Content-Type gets `application/octet-stream`
+  (since 0.8.3, https://github.com/pedestal/pedestal/pull/903[#903]).

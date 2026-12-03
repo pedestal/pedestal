@@ -63,8 +63,7 @@ a connector can be used for testing, even without starting the network adapter.
 These are specific to using Pedestal with a network connector that implements
 the Jakarta Servlet API, such as xref:jetty.adoc[].
 
-Although the namespace of these protocols is named `impl`, they are public API;
-see xref:ROOT:api-stability.adoc#exceptions[API Stability].
+These protocols are public API; see xref:ROOT:api-stability.adoc#exceptions[API Stability].
 
 === api:WriteableBody[ns=io.pedestal.http.impl.servlet-interceptor]
 

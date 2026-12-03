@@ -1,77 +1,32 @@
 = API Stability
 
-Starting with release 1.0, Pedestal follows https://semver.org/[semantic versioning]: within 1.x, a new release
-doesn't break code that uses Pedestal's public API.
-
-- A patch release (1.0.1) fixes bugs.
-- A minor release (1.1.0) may add features, and may deprecate parts of the public API.
-- Only a major release (2.0.0) removes or changes public API incompatibly.
+From release 1.0, Pedestal follows https://semver.org/[semantic versioning].
 
 [#public]
-== The public API
+== Public API
 
-The public API is what the link:{api_doc_root}/index.html[API documentation] shows: its namespaces, and the
-functions, macros, vars, protocols, and records documented there. The constructor functions of a public record
-(such as `->RoutingTable` and `map->RoutingTable`), which the API documentation omits, are public too.
-
-Among the Java classes, the servlet classes in the `io.pedestal.servlet` package are public:
-`ClojureVarServlet`, `ConnectorServlet`, `ConnectorBridge`, and `FnServlet`.
+The public API is what the link:{api_doc_root}/index.html[API documentation] shows.
 
 [#internal]
 == Internal code
 
-The following are internal; they may change, or be removed, in any release, including a patch release:
-
-- Namespaces whose name has an `impl` or `internal` segment, such as `io.pedestal.interceptor.impl` and
-  `io.pedestal.http.route.internal` (with one exception, below).
-- Namespaces and vars marked with `^:no-doc` metadata; the API documentation doesn't show them.
-- Private vars.
-- Java classes not listed above, such as those in the `io.pedestal.servlet.mock` package.
-
-Code that uses, extends, or redefines (for example with `alter-var-root` or `with-redefs`) internal code may break
-when you upgrade Pedestal, even to a patch release.
-
-[#exceptions]
-== Public API in an internal namespace
-
-For historical reasons, the api:*[ns=io.pedestal.http.impl.servlet-interceptor] namespace holds public API,
-despite its name. Moving it would break code that extends its protocols, so it stays, and these are public:
-
-- The api:WriteableBody[ns=io.pedestal.http.impl.servlet-interceptor] and
-  api:WriteableBodyAsync[ns=io.pedestal.http.impl.servlet-interceptor] protocols, which you extend to support
-  other types of response body; see xref:reference:important-protocols.adoc[].
-- api:default-exception-analyzer[ns=io.pedestal.http.impl.servlet-interceptor] and
-  api:http-interceptor-service-fn[ns=io.pedestal.http.impl.servlet-interceptor].
-
-The other vars of this namespace are internal (and marked `^:no-doc`).
-
-[#extension-points]
-== Extension points
-
-Libraries built on Pedestal often extend these; they are public API, and are covered by the rules above:
-
-- The routing protocols and types: api:ExpandableRoutes[ns=io.pedestal.http.route],
-  api:RoutingFragment[ns=io.pedestal.http.route.types] and the `RoutingTable` record
-  (api:*[ns=io.pedestal.http.route.types]), and
-  api:ExpandableVerbAction[ns=io.pedestal.http.route.definition.terse].
-- Routers: a function passed as the router type to api:router[ns=io.pedestal.http.route], and the
-  xref:reference:prefix-tree-router.adoc[] (api:*[ns=io.pedestal.http.route.prefix-tree]).
-- api:IntoInterceptor[ns=io.pedestal.interceptor], and api:PedestalConnector[ns=io.pedestal.service.protocols]
-  for custom connectors.
-- The response body protocols, `WriteableBody` and `WriteableBodyAsync` (above).
-- For servlet containers: api:create-bridge[ns=io.pedestal.connector.servlet] and the Java classes
-  `ClojureVarServlet`, `ConnectorServlet`, `ConnectorBridge`, and `FnServlet`; see xref:guides:war-deployment.adoc[].
+Namespaces with an `impl` or `internal` segment, and anything marked `^:no-doc`, are internal.
+They can change, or be removed, in any release.
 
 [#deprecation]
 == Deprecation
 
-During 1.x, public API is not removed: it is first deprecated, and removed only in 2.0.
-When something is deprecated:
+Public API is deprecated first, and removed only in a major release.
+The xref:deprecations.adoc[] page lists what is deprecated.
 
-- Its documentation says so, and what to use instead; it is listed on the xref:deprecations.adoc[] page.
-- Wherever Pedestal can detect the use, it prints a warning the first time, naming the replacement
-  (see xref:reference:config.adoc#suppress-deprecation-warnings[suppressing deprecation warnings]).
+[#exceptions]
+== Exceptions
 
-Deprecated API keeps working until it is removed.
+These are public too:
 
-Internal code may change without deprecation.
+- api:WriteableBody[ns=io.pedestal.http.impl.servlet-interceptor] and
+  api:WriteableBodyAsync[ns=io.pedestal.http.impl.servlet-interceptor]; see xref:reference:important-protocols.adoc[].
+- api:default-exception-analyzer[ns=io.pedestal.http.impl.servlet-interceptor].
+- api:http-interceptor-service-fn[ns=io.pedestal.http.impl.servlet-interceptor].
+- The servlet classes `ClojureVarServlet`, `ConnectorServlet`, `ConnectorBridge`, and `FnServlet`,
+  in `io.pedestal.servlet`.
