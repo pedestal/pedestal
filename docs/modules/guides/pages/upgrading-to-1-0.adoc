@@ -17,39 +17,36 @@ io.pedestal.http.jetty; search your code for these.
 [#removed]
 == What was removed
 
+The xref:ROOT:deprecations.adoc#pedestal-1-0[deprecations page] has the details of each.
+
 [cols="1,2"]
 |===
 | Removed | Use instead
 
 | The service map API (io.pedestal.http)
-| A connector; see <<connector>> and xref:ROOT:deprecations.adoc#io-pedestal-http[Deprecations]
+| A connector; see <<connector>>
 | io.pedestal.test
-| api:*[ns=io.pedestal.connector.test]; see <<testing>> and xref:ROOT:deprecations.adoc#io-pedestal-test[Deprecations]
+| api:*[ns=io.pedestal.connector.test]; see <<testing>>
 | The ::http/websockets key, add-endpoint, add-endpoints
-| A route that ends with api:websocket-interceptor[ns=io.pedestal.service.websocket];
-  see xref:ROOT:deprecations.adoc#websockets[Deprecations]
+| A route that ends with api:websocket-interceptor[ns=io.pedestal.service.websocket]
 | start-event-stream, sse-setup
-| api:start-stream[ns=io.pedestal.http.sse], called from your own interceptor;
-  see xref:ROOT:deprecations.adoc#server-sent-events[Deprecations]
+| api:start-stream[ns=io.pedestal.http.sse], called from your own interceptor
 | Quoted symbols and expressions in routes
-| A Var (`#'hello`) or the function; call an expression when the routes are defined;
-  see xref:ROOT:deprecations.adoc#quoted-routes[Deprecations]
+| A Var (`#'hello`) or the function; call an expression when the routes are defined
 | edn-response
-| The data as the response :body; see xref:ROOT:deprecations.adoc#io-pedestal-http[Deprecations]
+| The data as the response :body
 | exception-debug
-| api:uncaught-exception[ns=io.pedestal.connector.dev]; see xref:ROOT:deprecations.adoc#add-satisfies-constraints[Deprecations]
+| api:uncaught-exception[ns=io.pedestal.connector.dev]
 | add-satisfies-constraints?
-| No replacement; see xref:ROOT:deprecations.adoc#add-satisfies-constraints[Deprecations]
+| No replacement
 | The default-content-type function of `WriteableBody`
-| Remove it from your implementations, and set the Content-Type header in your responses;
-  see xref:ROOT:deprecations.adoc#add-satisfies-constraints[Deprecations]
+| Remove it from your implementations, and set the Content-Type header in your responses
 | The :insecure-ssl? Jetty option
-| `:sni-host-check?`, with the opposite value; see xref:ROOT:deprecations.adoc#insecure-ssl[Deprecations]
+| `:sni-host-check?`, with the opposite value
 | The :array-coerce-fn JSON parser option
-| The :value-fn option of api:custom-json-parser[ns=io.pedestal.http.body-params];
-  see xref:ROOT:deprecations.adoc#array-coerce-fn[Deprecations]
+| The :value-fn option of api:custom-json-parser[ns=io.pedestal.http.body-params]
 | io.pedestal.http.jetty.util
-| Jetty's API, for example in a :context-configurator function; see xref:ROOT:deprecations.adoc#jetty-util[Deprecations]
+| Jetty's API, for example in a :context-configurator function
 | servlet-init, servlet-service, servlet-destroy
 | The `ConnectorServlet` with api:create-bridge[ns=io.pedestal.connector.servlet]; see xref:war-deployment.adoc[]
 |===
