@@ -6,7 +6,10 @@
 ## 1.0.0 - UNRELEASED
 
 Pedestal 1.0 removes what 0.8 deprecated. The [deprecations page](https://pedestal.io/pedestal/1.0/deprecations.html)
-says what to use instead of each removed feature.
+says what to use instead of each removed feature; see also the
+[upgrade guide](https://pedestal.io/pedestal/1.0/guides/upgrading-to-1-0.html).
+
+From 1.0, Pedestal follows semantic versioning; see [API stability](https://pedestal.io/pedestal/1.0/api-stability.html).
 
 *BREAKING CHANGES:*
 
@@ -73,6 +76,7 @@ says what to use instead of each removed feature.
   a function in an interceptor list is called as a handler, so its return value becomes the `:response`.
   In interceptor chain error messages, an unnamed interceptor created from a function is now identified by
   that function.
+* A function response body without a Content-Type now gets `application/octet-stream` ([#903](https://github.com/pedestal/pedestal/pull/903)).
 * Deprecation warnings now say that Pedestal 1.0 removes the deprecated functionality (for unnamed interceptors,
   what 1.0 does instead), name the replacement, and link to its section in the new "Removed in Pedestal 1.0" part
   of the [deprecations page](https://pedestal.io/pedestal/0.8/deprecations.html).

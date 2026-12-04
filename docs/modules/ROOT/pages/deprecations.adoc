@@ -5,7 +5,7 @@
 
 Pedestal 1.0 removed the functionality below, which was deprecated in Pedestal 0.8; each section says what
 to use instead. In 0.8.3, each deprecation warning announced the removal, named the replacement, and linked to its
-section here.
+section here. See also xref:guides:upgrading-to-1-0.adoc[].
 
 The removed namespaces and functions are deleted, so code that still uses them fails to compile.
 Three options would otherwise be ignored silently, changing the behavior of the application, so using them
@@ -59,7 +59,8 @@ service map API, were removed too.
 | The same names in api:*[ns=io.pedestal.service.interceptors] (transit-body is transit-json-body)
 
 | A seq of route maps as :io.pedestal.http/routes
-| The route specifications, or the result of api:expand-routes[ns=io.pedestal.http.route]
+| The route specifications, passed to api:with-routes[ns=io.pedestal.connector]; or a routing table,
+  passed to api:router[ns=io.pedestal.http.route]
 |===
 
 [#io-pedestal-test]

@@ -63,23 +63,24 @@ a connector can be used for testing, even without starting the network adapter.
 These are specific to using Pedestal with a network connector that implements
 the Jakarta Servlet API, such as xref:jetty.adoc[].
 
-=== api:WritableBody[ns=io.pedestal.http.impl.servlet-interceptor]
+These protocols are public API; see xref:ROOT:api-stability.adoc#exceptions[API Stability].
+
+=== api:WriteableBody[ns=io.pedestal.http.impl.servlet-interceptor]
 
 This protocol applies to anything that can be in the :body key of a
 xref:response-map.adoc[].
-The two functions in the protocol tell Pedestal what content type the body implies, and how to serialize
-the body to an output stream.
+Its function, write-body-to-stream, tells Pedestal how to serialize the body to an output stream.
 
 Pedestal extends this protocol to several Java and Clojure types to produce the behavior detailed in xref:response-bodies.adoc[].
 
 Applications should not assume any output stream type more specific
 than java.io.OutputStream.
 
-=== api:WritableBodyAsync[ns=io.pedestal.http.impl.servlet-interceptor]
+=== api:WriteableBodyAsync[ns=io.pedestal.http.impl.servlet-interceptor]
 
-This protocol is a more specific version of WritableBody. If the
+This protocol is a more specific version of WriteableBody. If the
 value in the :body key of a xref:response-map.adoc[]
-satisfies WritableBodyAsync, then Pedestal treats it as a streaming
+satisfies WriteableBodyAsync, then Pedestal treats it as a streaming
 result. See xref:streaming.adoc[] for full details.
 
 It would be rare for an application to extend this protocol. Most of

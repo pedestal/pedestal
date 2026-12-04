@@ -9,7 +9,7 @@
 ;
 ; You must not remove this notice, or any other, from this software.
 
-(ns io.pedestal.http.impl.servlet-interceptor.specs
+(ns ^:no-doc io.pedestal.http.impl.servlet-interceptor.specs
   (:require [clojure.spec.alpha :as s]
             [io.pedestal.interceptor.specs :as interceptor]
             [io.pedestal.http.impl.servlet-interceptor :as si]))
