@@ -74,7 +74,7 @@
                            (with-open [os output-stream]
                              (.writeTo this os)))})
 
-(def http-exchange-io
+(def ^:no-doc http-exchange-io
   {:name  ::http-exchange-io
    :leave (fn [{:keys [^HttpExchange http-exchange response]
                 :as   ctx}]

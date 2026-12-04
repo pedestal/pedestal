@@ -3,7 +3,34 @@
 
 **NOTE:** Whenever upgrading versions of Pedestal, please be sure to clean your project's `out` or `target` directory.
 
-## 0.8.6 - UNRELEASED
+## 1.0.0 - UNRELEASED
+
+Pedestal 1.0 removes what 0.8 deprecated. The [deprecations page](https://pedestal.io/pedestal/1.0/deprecations.html)
+says what to use instead of each removed feature; see also the
+[upgrade guide](https://pedestal.io/pedestal/1.0/guides/upgrading-to-1-0.html).
+
+From 1.0, Pedestal follows semantic versioning; see [API stability](https://pedestal.io/pedestal/1.0/api-stability.html).
+
+*BREAKING CHANGES:*
+
+* Removed the `io.pedestal.http` namespace (the service map API), together with `io.pedestal.http.specs` and
+  `io.pedestal.http.jetty/server`, which only served it: build a connector with `io.pedestal.connector` instead.
+* Removed `io.pedestal.test`: use `io.pedestal.connector.test/response-for`.
+* Removed `io.pedestal.http.jetty.util`. `io.pedestal.http.jetty.container` is now internal.
+* Removed non-routed WebSockets (`add-endpoint`, `add-endpoints`, and the `:websockets` key): use a routed WebSocket.
+* Removed `start-event-stream` and `sse-setup`: call `io.pedestal.http.sse/start-stream` from your own interceptor.
+* Route specifications and interceptor lists no longer resolve symbols or evaluate lists (which usually came from
+  quoting the route specification): use Vars (`#'handler` gives the same route name) and functions.
+* Removed `edn-response` (in `io.pedestal.http.response`), `exception-debug`, `add-satisfies-constraints?` (in
+  `io.pedestal.http.route.prefix-tree`), and the `default-content-type` method of the `WriteableBody` protocol.
+* Removed the `:insecure-ssl?` Jetty option (use `:sni-host-check?`) and the `:array-coerce-fn` JSON parser option
+  (use `:value-fn`). Passing either, or a `:websockets` key, throws an error that names the replacement, as they
+  would otherwise be ignored silently.
+* An interceptor without a `:name` now gets one automatically, derived from its function, instead of a deprecation
+  warning. Route names don't change. Error messages identify such an interceptor by its derived name, which is
+  also the `:interceptor` value of the exception data.
+* When writing the response body fails before the response is committed, the client now gets a 500 instead of a 200
+  with an empty body, unless the exception analyzer suppresses the exception, as the default one does for a broken pipe.
 
 ## 0.8.5 - 2 Dec 2026
 
@@ -49,6 +76,7 @@
   a function in an interceptor list is called as a handler, so its return value becomes the `:response`.
   In interceptor chain error messages, an unnamed interceptor created from a function is now identified by
   that function.
+* A function response body without a Content-Type now gets `application/octet-stream` ([#903](https://github.com/pedestal/pedestal/pull/903)).
 * Deprecation warnings now say that Pedestal 1.0 removes the deprecated functionality (for unnamed interceptors,
   what 1.0 does instead), name the replacement, and link to its section in the new "Removed in Pedestal 1.0" part
   of the [deprecations page](https://pedestal.io/pedestal/0.8/deprecations.html).
