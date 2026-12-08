@@ -32,6 +32,12 @@ From 1.0, Pedestal follows semantic versioning; see [API stability](https://pede
 * When writing the response body fails before the response is committed, the client now gets a 500 instead of a 200
   with an empty body, unless the exception analyzer suppresses the exception, as the default one does for a broken pipe.
 
+Other changes:
+
+* A response header whose value is nil is now left out by the servlet connectors (Jetty and other servlet
+  containers), as the Http-Kit and JDK HttpServer connectors already did. Previously, writing the response failed:
+  the client got the status with an empty body, and the error was logged.
+
 ## 0.8.5 - 2 Dec 2026
 
 * Security fix: the `io.pedestal.http.route/method-param` interceptor (verb smuggling via the `_method` query

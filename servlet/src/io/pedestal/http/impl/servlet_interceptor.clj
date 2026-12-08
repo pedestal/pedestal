@@ -206,6 +206,8 @@
 ;; should we provide help for adding it to content-type string?
 (defn- set-header [^HttpServletResponse servlet-resp h vs]
   (cond
+    ;; A nil value leaves the header out, as the Http-Kit and JDK HttpServer connectors do.
+    (nil? vs) nil
     (= h "Content-Type") (.setContentType servlet-resp vs)
     (= h "Content-Length") (.setContentLengthLong servlet-resp (Long/parseLong vs))
     (string? vs) (.setHeader servlet-resp h vs)

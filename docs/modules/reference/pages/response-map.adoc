@@ -49,7 +49,7 @@ The function api:respond-with[ns=io.pedestal.http.response] is the easiest way t
 | :headers
 | No
 | map of String -> String
-| Response headers sent to the client. Header names are case-sensitive.
+| Response headers sent to the client. Header names are case-sensitive. A header whose value is nil is left out.
 
 | :body
 | No
