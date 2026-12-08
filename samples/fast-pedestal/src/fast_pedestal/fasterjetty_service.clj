@@ -111,7 +111,6 @@
                         ;;  -- we could also use a ServletFilter to avoid calling
                         ;;     into the application/service
                         ;(middleware/resource "public")
-                        ;(route/method-param :_method)
                         ;; The routes are static and compiled at startup.
                         ;; We'll be using the MapTree router...
                         (route/router (route/expand-routes routes))]

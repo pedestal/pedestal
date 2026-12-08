@@ -148,46 +148,6 @@
       res)
     request))
 
-;; Code copied from https://github.com/clojure/core.incubator
-
-(defn- dissoc-in
-  "Dissociates an entry from a nested associative structure returning a new
-  nested structure. keys is a sequence of keys. Any empty maps that result
-  will not be present in the new structure."
-  [m [k & ks]]
-  (if ks
-    (if-let [nextmap (get m k)]
-      (let [newmap (dissoc-in nextmap ks)]
-        (if (seq newmap)
-          (assoc m k newmap)
-          (dissoc m k)))
-      m)
-    (dissoc m k)))
-
-;;; Combined matcher & request handler
-
-(def ^:private safe-methods
-  "Methods that are not expected to change any state, so io.pedestal.http.csrf/anti-forgery
-  does not require a token for them. A smuggled method must never move a request into or out
-  of this set, or the anti-forgery check could be bypassed."
-  #{:get :head :options})
-
-(defn- replace-method
-  "Replace the HTTP method of a POST request with the value provided at
-  param-path (if provided), and remove the value found at param-path.
-
-  The request is returned unchanged if it is not a POST, or if the value is a safe
-  method (GET, HEAD, or OPTIONS) or can't be converted to a keyword."
-  [param-path request]
-  (let [method (when (= :post (:request-method request))
-                 (keyword (get-in request param-path)))]
-    (if (and method
-             (not (contains? safe-methods method)))
-      (-> request
-          (assoc :request-method method)
-          (dissoc-in param-path))
-      request)))
-
 ;;; Linker
 
 (defn- merge-param-options
@@ -206,24 +166,9 @@
         (update :query-params
                 #(merge (apply dissoc params (:path-params route)) %)))))
 
-(defn- merge-method-param
-  "If the route's method is other than GET or POST and opts contains
-  non-nil :method-param, adds the method name on to the :query-params
-  map. Returns updated opts map. If opts does not contain
-  :method-param, defaults to :_method."
-  [opts route]
-  (let [{:keys [method]} route
-        {:keys [method-param]} opts]
-    (if (and (not= :get method)
-             (not= :post method)
-             method-param)
-      (assoc-in opts [:query-params method-param] (name method))
-      opts)))
-
 (defn- combine-opts [opts default-opts route]
   (-> (merge default-opts opts)
-      (merge-param-options route)
-      (merge-method-param route)))
+      (merge-param-options route)))
 
 (defn- context-path
   [{:keys [context request]}]
@@ -350,7 +295,6 @@
   :path-params  | Map             | A map of path parameters only
   :strict-path-params? | Boolean  | When true will throw an exception if all path-params aren't fulfilled for the URL
   :query-params | Map             | A map of query-string parameters only
-  :method-param | Keyword         | Names the query-string parameter in which to place the HTTP method name (used when not :get or :post); the URL must then be requested with POST, see [[method-param]]
   :context      | varied          | String, function that returns a string, or symbol that resolves to a function; specifies root context for the URL
   :fragment     | String          | The fragment part of the URL
   :absolute?    | Boolean         | True to force an absolute URL
@@ -574,59 +518,6 @@
                       (assoc ::path-params-decoded? true))
                   (catch IllegalArgumentException e
                     (attach-bad-request-response ctx e)))))}))
-
-(defn method-param
-  "Returns an interceptor that smuggles HTTP verbs through a value in
-  the request. This interceptor must come *after* the interceptor that populates that
-  value (e.g. query-params or body-params).
-
-  Only the method of a POST request (such as an HTML form submission) is replaced, and never
-  with :get, :head, or :options; otherwise, the value is ignored. A request
-  from another site can't carry an anti-forgery token, so a link (a GET) must not reach a route
-  for a method that changes state, and a POST must not escape the token check by becoming a GET.
-
-  query-param-or-param-path may be one of two things:
-
-  - The parameter inside :query-params where the verb will
-    reside.
-  - A complete path to a value elsewhere in the request, such as
-    [:query-params :_method] or [:body-params \"_method\"]
-
-  The path [:query-params :_method] is used by default."
-  ([]
-   (method-param [:query-params :_method]))
-  ([query-param-or-param-path]
-   (let [param-path (if (vector? query-param-or-param-path)
-                      query-param-or-param-path
-                      [:query-params query-param-or-param-path])]
-     (interceptor/interceptor
-       {:name  ::method-param
-        :enter (fn [ctx]
-                 (update ctx :request #(replace-method param-path %)))}))))
-
-(defn form-action-for-routes
-  "Like 'url-for-routes' but the returned function returns a map with the keys
-  :action, the URL string; and :method, the HTTP verb as a lower-case
-  string. Also, the :method-param is :_method by default, so HTTP
-  verbs other than GET and POST will be converted to POST with the
-  actual verb in the query string.
-
-  The routing-table is obtained from [[expand-routes]].
-  "
-  [routing-table & default-options]
-  (let [routes (internal/extract-routes routing-table)
-        {:as default-opts} default-options
-        m      (linker-map routes)]
-    (fn [route-name & options]
-      (let [{:keys [app-name] :as options-map} options
-            {:keys [method] :as route} (find-route m app-name route-name)
-            opts (combine-opts options-map
-                               (merge {:method-param :_method} default-opts) route)]
-        {:action (link-str route opts)
-         :method (name (if (and (:method-param opts)
-                                (not (= :get method)))
-                         :post
-                         method))}))))
 
 ;;; Help for debugging
 (defn print-routes

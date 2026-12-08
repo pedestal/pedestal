@@ -26,6 +26,10 @@ From 1.0, Pedestal follows semantic versioning; see [API stability](https://pede
 * Removed the `:insecure-ssl?` Jetty option (use `:sni-host-check?`) and the `:array-coerce-fn` JSON parser option
   (use `:value-fn`). Passing either, or a `:websockets` key, throws an error that names the replacement, as they
   would otherwise be ignored silently.
+* Removed verb smuggling: the `io.pedestal.http.route/method-param` interceptor (a POST request with a `_method`
+  query parameter ran as that method), `form-action-for-routes`, and the `:method-param` option of `url-for` and
+  `url-for-routes` (now ignored). A `_method` query parameter is now an ordinary query parameter; send each request
+  with its own HTTP method.
 * An interceptor without a `:name` now gets one automatically, derived from its function, instead of a deprecation
   warning. Route names don't change. Error messages identify such an interceptor by its derived name, which is
   also the `:interceptor` value of the exception data.

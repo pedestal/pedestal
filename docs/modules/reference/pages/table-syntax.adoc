@@ -12,7 +12,7 @@ in terms of converting a set directly into table routes).
 The keys :app-name, :host, :port, and :schema set defaults for routes that do not specify the corresponding value.
 
 The :verbs key may be a set of keywords; these are the keywords allowed for routes within the table. This is typically
-used when xref:verb-smuggling.adoc[verb smuggling].
+used to allow custom verbs.
 
 The :interceptors option key is a seq of interceptors; these are prepended to any interceptors defined by routes
 in the table.
@@ -117,8 +117,6 @@ By default, The verb must be one of the keywords in :any, :get, :put, :post,
 including an options map with the keyword :verb in your route definition. The
 value of :verb is a set of verb keywords you wish to support in the routes. It is
 through this facility that you can specify custom verbs.
-
-When using custom verbs, you will want to configure your interceptors to support xref:verb-smuggling.adoc[verb smuggling].
 
 ==== Syntax for specifying verbs
 

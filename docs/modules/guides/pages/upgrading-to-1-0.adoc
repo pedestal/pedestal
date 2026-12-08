@@ -11,8 +11,9 @@ Pedestal 1.0 removes what Pedestal 0.8 deprecated.
 . Upgrade every `io.pedestal` dependency to 1.0, clean your `target` directory, and run your tests again.
 
 0.8 doesn't warn about quoted symbols in routes, edn-response, exception-debug, implementations of
-`default-content-type`, io.pedestal.http.specs, io.pedestal.http.jetty.container, or the server function of
-io.pedestal.http.jetty; search your code for these.
+`default-content-type`, io.pedestal.http.specs, io.pedestal.http.jetty.container, the server function of
+io.pedestal.http.jetty, or verb smuggling (method-param, form-action-for-routes, and the :method-param option of
+url-for); search your code for these.
 
 [#removed]
 == What was removed
@@ -49,6 +50,9 @@ The xref:ROOT:deprecations.adoc#pedestal-1-0[deprecations page] has the details 
 | Jetty's API, for example in a :context-configurator function
 | servlet-init, servlet-service, servlet-destroy
 | The `ConnectorServlet` with api:create-bridge[ns=io.pedestal.connector.servlet]; see xref:war-deployment.adoc[]
+| Verb smuggling: method-param (the `_method` query parameter), form-action-for-routes, and the :method-param option
+  of url-for and url-for-routes
+| Send each request with its own HTTP method; an HTML form can only send GET or POST, so route the form's POST
 |===
 
 [#connector]
@@ -95,9 +99,9 @@ After (1.0):
 
 See xref:reference:connector-map.adoc[] for the options.
 
-api:with-default-interceptors[] doesn't add anti-forgery (CSRF) or method-param: add
-api:anti-forgery[ns=io.pedestal.http.csrf] and api:method-param[ns=io.pedestal.http.route] yourself, after the
-default interceptors, with anti-forgery first.
+api:with-default-interceptors[] doesn't add anti-forgery (CSRF): add api:anti-forgery[ns=io.pedestal.http.csrf]
+yourself, after the default interceptors. The service map's default interceptors also had method-param, which was
+removed (<<removed>>).
 
 [#differences]
 === Differences
@@ -142,5 +146,6 @@ After (1.0), with a connector that doesn't need to be started:
 
 - An interceptor without a :name gets one derived from its function; route names don't change.
 - When writing the response body fails before the response is committed, the client gets a 500, not an empty 200.
+- A `_method` query parameter no longer changes the method of a POST request; it is an ordinary query parameter.
 - A function body without a Content-Type gets `application/octet-stream`
   (since 0.8.3, https://github.com/pedestal/pedestal/pull/903[#903]).

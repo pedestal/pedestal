@@ -408,15 +408,10 @@
       ["/hierarchical/intercepted" :get [#'interceptor-1 #'interceptor-2 #'request-inspection] :route-name :hierarchical-intercepted]
        ["/terminal/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :terminal-intercepted]}))
 
-;; HTTP verb-smuggling in query string is disabled here:
 (defn make-linker
   [routes]
-  (route/url-for-routes routes :method-param nil))
-;; but enabled here:
-(defn make-action
-  [routes]
-  (route/form-action-for-routes routes))
-;; and here:
+  (route/url-for-routes routes))
+
 (def app-router route/router)
 ;(defn app-router
 ;  ([routes]
@@ -444,7 +439,6 @@
                        :path-info      uri
                        :query-string   query}}
             (interceptor.chain/enqueue [route/query-params
-                                        (route/method-param)
                                         (app-router routes router-impl)])
             interceptor.chain/execute)]
     (when route
@@ -458,7 +452,6 @@
   [table router-impl query]
   (-> query
       (interceptor.chain/enqueue [route/query-params
-                                  (route/method-param)
                                   (app-router table router-impl)])
       interceptor.chain/execute))
 
@@ -898,45 +891,6 @@
     var-tabular-routes
     tabular-routes))
 
-(deftest delete-user-action
-  (are [routes] (= {:action "https://admin.example.com:9999/user/456/delete?_method=delete"
-                    :method "post"}
-                   ((make-action routes) ::delete-user :app-name :admin :params {:user-id 456}))
-    verbose-routes
-    terse-routes
-    data-routes
-    var-data-routes
-    var-tabular-routes
-    tabular-routes))
-
-(deftest delete-user-action-without-verb-smuggling
-  (are [routes] (= {:action "https://admin.example.com:9999/user/456/delete"
-                    :method "delete"}
-                   ((make-action routes) ::delete-user
-                    :method-param nil
-                    :app-name :admin
-                    :params {:user-id 456}))
-    verbose-routes
-    terse-routes
-    data-routes
-    var-data-routes
-    var-tabular-routes
-    tabular-routes))
-
-(deftest delete-user-action-with-alternate-verb-param
-  (are [routes] (= {:action "https://admin.example.com:9999/user/456/delete?verb=delete"
-                    :method "post"}
-                   ((make-action routes) ::delete-user
-                    :method-param "verb"
-                    :app-name :admin
-                    :params {:user-id 456}))
-    verbose-routes
-    terse-routes
-    data-routes
-    var-data-routes
-    var-tabular-routes
-    tabular-routes))
-
 (deftest delete-user-link-with-scheme
   (are [routes] (= "//admin.example.com:9999/user/456/delete"
                    ((make-linker routes) ::delete-user
@@ -986,20 +940,6 @@
                     :params {:user-id 456}
                     :request {:scheme :https :server-name "admin.example.com" :server-port 9999}
                     :absolute? true))
-    verbose-routes
-    terse-routes
-    data-routes
-    var-data-routes
-    var-tabular-routes
-    tabular-routes))
-
-(deftest delete-user-action-with-host
-  (are [routes] (= {:action "/user/456/delete?_method=delete"
-                    :method "post"}
-                   ((make-action routes) ::delete-user
-                    :app-name :admin
-                    :params {:user-id 456}
-                    :request {:scheme :https :server-name "admin.example.com" :server-port 9999}))
     verbose-routes
     terse-routes
     data-routes
@@ -1186,7 +1126,6 @@
                           :query-params   {}}}]
     (is (= "Overridden" (-> (interceptor.chain/enqueue* query
                                                         route/query-params
-                                                        (route/method-param)
                                                         router)
                             interceptor.chain/execute
                             :response
@@ -1195,7 +1134,6 @@
     (is (= "Overriding" (with-redefs [overridden-routes overriding-routes]
                           (-> (interceptor.chain/enqueue* query
                                                           route/query-params
-                                                          (route/method-param)
                                                           router)
                               interceptor.chain/execute
                               :response
@@ -1226,50 +1164,6 @@
 (deftest url-for-without-*url-for*-should-error-properly
   (is (thrown-with-msg? ExceptionInfo #"\*url-for\* not bound"
                         (route/url-for :my-route))))
-
-(deftest method-param-test
-  (let [context {:request {:request-method :post}}]
-    (is (= {:request {:request-method :delete}}
-           ((:enter (route/method-param))
-            (assoc-in context [:request :query-params :_method] "delete")))
-        "extracts method from :query-params :_method by default")
-    (is (= {:request {:request-method :delete}}
-           ((:enter (route/method-param :_method))
-            (assoc-in context [:request :query-params :_method] "delete")))
-        "is configurable to extract method from param in :query-params (old interface)")
-    (is (= {:request {:request-method :put}}
-           ((:enter (route/method-param [:body-params "_method"]))
-            (assoc-in context [:request :body-params "_method"] "put")))
-        "is configurable to extract method from any path in request")))
-
-(deftest method-param-only-overrides-post-test
-  ;; A smuggled method must not move a request between the methods that anti-forgery
-  ;; does not check (GET, HEAD, OPTIONS) and those it does, in either direction.
-  (let [enter   (:enter (route/method-param))
-        smuggle (fn [method value]
-                  (:request (enter {:request {:request-method method
-                                              :query-params   {:_method value}}})))]
-    (testing "a POST can become any other method, including a custom verb"
-      (are [value method] (= {:request-method method} (smuggle :post value))
-        "put" :put
-        "patch" :patch
-        "delete" :delete
-        "stats" :stats
-        :delete :delete))
-    (testing "only a POST is overridden"
-      (are [method] (= {:request-method method :query-params {:_method "delete"}}
-                       (smuggle method "delete"))
-        :get :head :options :put :patch :delete))
-    (testing "a POST does not become a safe method"
-      (are [value] (= {:request-method :post :query-params {:_method value}}
-                      (smuggle :post value))
-        "get" "head" "options" :get))
-    (testing "a value that is not a method name is ignored"
-      (are [value] (= {:request-method :post :query-params {:_method value}}
-                      (smuggle :post value))
-        ;; _method repeated in the query string
-        ["delete" "put"]
-        42))))
 
 ;; Issue 314 - url-for-routes doesn't let you specify a default
 ;; app-name option value

@@ -113,6 +113,16 @@
     (is (nil? ((requiring-resolve 'clojure.spec.alpha/get-spec) `jetty/server)))
     (is (some? ((requiring-resolve 'clojure.spec.alpha/get-spec) `jetty/create-connector)))))
 
+(deftest verb-smuggling-is-removed
+  ;; Not deprecated in 0.8.3: a POST whose _method query parameter replaced its method.
+  (check-removed-var 'io.pedestal.http.route/method-param)
+  (check-removed-var 'io.pedestal.http.route/form-action-for-routes)
+  (testing "url-for doesn't add _method to the URL of a route whose method isn't GET or POST"
+    (let [url-for (route/url-for-routes
+                    (route/expand-routes #{["/x" :delete (fn [_] {:status 204}) :route-name ::x]}))]
+      (is (= "/x" (url-for ::x)))
+      (is (= "/x" (url-for ::x :method-param :_method)) "the option is ignored"))))
+
 ;; Removed options: each throws an error that says what to use instead
 
 (defn ^:private check-removal

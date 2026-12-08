@@ -14,7 +14,6 @@
 (ns io.pedestal.http.default-interceptors-test
   (:require [clojure.test :refer [deftest is]]
             [io.pedestal.connector :as conn]
-            [io.pedestal.http.route :as route]
             [io.pedestal.http.route.definition.table :as table]
             [io.pedestal.interceptor.chain :as chain]
             [matcher-combinators.matchers :as m]
@@ -28,12 +27,10 @@
 (defn okpage-html [_request] (resp 200 "OK" "Content-Type" "text/html"))
 (defn echo [request] (resp 200 request))
 
-;; The interceptors of with-default-interceptors and with-routes, plus route/method-param before the router
-;; (with-default-interceptors doesn't include it).
+;; The interceptors of with-default-interceptors and with-routes.
 (defn default-interceptors [routes]
   (-> (conn/default-connector-map -1)
       (conn/with-default-interceptors)
-      (conn/with-interceptor (route/method-param))
       (conn/with-routes routes)))
 
 (defn app [routes request]
@@ -151,7 +148,8 @@
   (is (match? {:response {:body {:path-params {:user-id "!$&'()*,;="}}}}
               (app params-routes (request :get "/pecho/!$&'()*,;=")))))
 
-(deftest method-params
-  (is (match? {:response {:body {:query-params   {:q "searchterm"}
-                                 :request-method :put}}}
+(deftest method-param-does-not-change-the-method
+  ;; _method is an ordinary query parameter: the request keeps its HTTP method.
+  (is (match? {:response {:body {:query-params   {:_method "put" :q "searchterm"}
+                                 :request-method :post}}}
               (app params-routes (request :post "/echo" :query-string "_method=put&q=searchterm")))))

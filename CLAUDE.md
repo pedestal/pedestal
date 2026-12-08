@@ -445,6 +445,7 @@ Pedestal 1.0 removes what 0.8 deprecated (details and replacements in `docs/modu
 - Quoted route specifications: symbols are no longer resolved, nor lists evaluated, in routes and interceptor lists; use Vars (`#'handler`, same route name as the symbol) or functions
 - `edn-response`, `exception-debug`, `add-satisfies-constraints?` (prefix-tree router), and `default-content-type` of the `WriteableBody` protocol
 - The `:insecure-ssl?` Jetty option (use `:sni-host-check?`) and the `:array-coerce-fn` JSON parser option (use `:value-fn`)
+- Verb smuggling: `io.pedestal.http.route/method-param`, `form-action-for-routes`, and the `:method-param` option of `url-for`; a `_method` query parameter no longer changes the request method
 
 The `:insecure-ssl?`, `:array-coerce-fn` and `:websockets` options throw an exception that names the replacement, rather than being silently ignored. Table routes take the route name from a Var handler, as terse routes do.
 
