@@ -58,7 +58,7 @@
 (s/def ::verb (s/or
                 ;; Some definitions are restricted to specific known verbs
                 :builtin #{:any :get :put :post :delete :path :options :head}
-                ;; But others are extensible (usually paired with verb smuggling).
+                ;; But others are extensible (custom verbs).
                 :other keyword?))
 (s/def ::verb-action (s/or
                        :handler ::handler

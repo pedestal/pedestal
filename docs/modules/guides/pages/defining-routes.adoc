@@ -466,42 +466,6 @@ The private variable allows the
 api:url-for[ns=io.pedestal.http.route]
 function to operate from any interceptor (or handler) code, after routing has taken place.
 
-=== Form Route Verbs
-
-api:url-for[ns=io.pedestal.http.route]
-only returns URLs. The function
-api:form-action-for-routes[ns=io.pedestal.http.route]
-takes a route table and returns a function that accepts a route-name
-(and optional arguments) and returns a map containing a URL and an
-HTTP verb.
-
-[source,clojure]
-----
-(def form-action (route/form-action-for-routes app-routes))
-
-(form-action :timeline :params {:user-id 12345})
-;; => {:method "post", :action "/user/:user-id/timeline"}
-----
-
-A form action function will (by default) convert verbs other than GET
-or POST to POST, with the actual verb added as a query string
-parameter named `_method`:
-
-[source,clojure]
-----
-(form-action :update-profile :params {:user-id 12345})
-;; => {:method "post", :action "/user/12345/profile?_method=put"}
-----
-
-This behavior can be disabled (or enabled for `url-for` functions) and
-the query string parameter name can be changed. All of these settings
-can be modified when an `url-for` or `form-action` function is created
-or when it is invoked.
-
-The `_method` parameter is used for xref:reference:verb-smuggling.adoc[verb smuggling].
-It only takes effect on a POST request, so a URL containing it must be the target of a form,
-not of a link.
-
 == Using Routes in a Service
 
 The xref:your-first-api.adoc[] guide goes into greater detail about routes inside a Pedestal application, showing

@@ -12,7 +12,7 @@ in terms of converting a set directly into table routes).
 The keys :app-name, :host, :port, and :schema set defaults for routes that do not specify the corresponding value.
 
 The :verbs key may be a set of keywords; these are the keywords allowed for routes within the table. This is typically
-used when xref:verb-smuggling.adoc[verb smuggling].
+used to allow custom verbs.
 
 The :interceptors option key is a seq of interceptors; these are prepended to any interceptors defined by routes
 in the table.
@@ -118,16 +118,14 @@ including an options map with the keyword :verb in your route definition. The
 value of :verb is a set of verb keywords you wish to support in the routes. It is
 through this facility that you can specify custom verbs.
 
-When using custom verbs, you will want to configure your interceptors to support xref:verb-smuggling.adoc[verb smuggling].
-
 ==== Syntax for specifying verbs
 
 [source,clojure]
 ----
 (def routes #{{:verbs #{:get :stats :version}}
-              ["/" :get (conj common-interceptors `home-page)]
-              ["/" :stats (conj common-interceptors `stats)]
-              ["/" :version (conj common-interceptors `version)]})
+              ["/" :get (conj common-interceptors #'home-page)]
+              ["/" :stats (conj common-interceptors #'stats)]
+              ["/" :version (conj common-interceptors #'version)]})
 ----
 
 NOTE: :any is a wildcard verb. During request routing, :any will match
@@ -138,10 +136,11 @@ all requests for any verb.
 The "handler position" can be anything that satisfies the api:IntoInterceptor[ns=io.pedestal.interceptor] protocol. This includes:
 
 - Function value
-- Symbol
 - Var
 - Map
-- List (of the above)
+- Vector (of the above)
+
+Pedestal 1.0 no longer resolves symbols, nor evaluates lists, in routes; see xref:ROOT:deprecations.adoc#quoted-routes[Quoted route specifications].
 
 The options provided to `table-routes` may include an :interceptors key; this is a seq of interceptors that is
 prefixed to any interceptors provided by the route.
@@ -150,6 +149,13 @@ prefixed to any interceptors provided by the route.
 
 A route name clause is the keyword :route-name followed by a keyword. Route names must be unique.
 Route name is required unless route name can be deduced from the handler, or final interceptor.
+When the handler (or the final interceptor in a vector) is a Var, such as `#'view-user`, and the interceptor it
+becomes has no :name of its own, the route name is a keyword built from the Var's namespace and name
+(`:myapp.service/view-user`), as in xref:terse-syntax.adoc[].
+A handler function gets a name of its own from its class when default handler names are enabled
+(see xref:config.adoc#disable-handler-names[the configuration]); that name wins over the Var's. For a `defn`, the two are the same; for a Var
+whose value is not a `defn`, such as `(def view-user (partial view :user))`, the route name comes from
+the Var only when default handler names are disabled.
 
 === Constraint Clause
 

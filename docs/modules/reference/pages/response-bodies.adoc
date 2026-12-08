@@ -3,7 +3,7 @@
 
 This reference describes how the xref:servlet-interceptor.adoc[] handles
 response bodies of various types. Much of this behavior depends on the
-protocols `WritableBody` and `WritableBodyAsync`. See
+protocols `WriteableBody` and `WriteableBodyAsync`. See
 xref:important-protocols.adoc[] for details about those.
 
 The exact handling of the response body depends on the Java or Clojure
@@ -18,7 +18,7 @@ type of the value in the :body key of the xref:response-map.adoc[].
 | Clojure collection | application/edn  | text representation of data, same as Clojure's writer | no
 | keyword, symbol, UUID, number, boolean, or character | application/edn | text representation of the value, same as Clojure's writer (added in 0.8.3) | no
 | ByteArrayOutputStream | application/octet-stream | the bytes written to the stream (added in 0.8.3) | no
-| Clojure function   | nil              | depends on the function                               | no
+| Clojure function   | application/octet-stream (since 0.8.3) | depends on the function | no
 | File               | application/octet-stream | bytes of the file copied to the output stream | no
 | InputStream        | application/octet-stream | bytes of the input stream copied to the output stream | no
 | ReadableByteChannel (NIO) | application/octet-stream | bytes of the channel copied to the output stream | yes

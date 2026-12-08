@@ -1,5 +1,6 @@
 * xref:index.adoc[]
 * xref:decision-log.adoc[]
+* xref:api-stability.adoc[]
 * xref:deprecations.adoc[]
 * xref:terms.adoc[]
 

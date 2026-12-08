@@ -1,0 +1,32 @@
+= API Stability
+
+From release 1.0, Pedestal follows https://semver.org/[semantic versioning].
+
+[#public]
+== Public API
+
+The public API is what the link:{api_doc_root}/index.html[API documentation] shows.
+
+[#internal]
+== Internal code
+
+Namespaces with an `impl` or `internal` segment, and anything marked `^:no-doc`, are internal.
+They can change, or be removed, in any release.
+
+[#deprecation]
+== Deprecation
+
+Public API is deprecated first, and removed only in a major release.
+The xref:deprecations.adoc[] page lists what is deprecated.
+
+[#exceptions]
+== Exceptions
+
+These are public too:
+
+- api:WriteableBody[ns=io.pedestal.http.impl.servlet-interceptor] and
+  api:WriteableBodyAsync[ns=io.pedestal.http.impl.servlet-interceptor]; see xref:reference:important-protocols.adoc[].
+- api:default-exception-analyzer[ns=io.pedestal.http.impl.servlet-interceptor].
+- api:http-interceptor-service-fn[ns=io.pedestal.http.impl.servlet-interceptor].
+- The servlet classes `ClojureVarServlet`, `ConnectorServlet`, `ConnectorBridge`, and `FnServlet`,
+  in `io.pedestal.servlet`.
