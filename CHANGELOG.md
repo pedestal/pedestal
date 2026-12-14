@@ -3,7 +3,7 @@
 
 **NOTE:** Whenever upgrading versions of Pedestal, please be sure to clean your project's `out` or `target` directory.
 
-## 1.0.0 - UNRELEASED
+## 1.0.0 - 14 Dec 2026
 
 Pedestal 1.0 removes what 0.8 deprecated. The [deprecations page](https://pedestal.io/pedestal/1.0/deprecations.html)
 says what to use instead of each removed feature; see also the
