@@ -1,4 +1,5 @@
-(ns io.pedestal.connector.jdk-httpserver.test-request
+(ns ^:no-doc io.pedestal.connector.jdk-httpserver.test-request
+  "Internal: the mock HttpExchange used to test the JDK HttpServer connector; subject to change at any time."
   (:require [clojure.java.io :as io]
             [clojure.string :as string])
   (:import (clojure.lang IDeref)

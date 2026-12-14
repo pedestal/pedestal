@@ -92,8 +92,7 @@ of the Ring request specification, and is kept for compatibility reasons.].
 | Yes
 | Keyword
 | Yes
-| The HTTP verb used to make this request, lowercased and in keyword form. Due to xref:verb-smuggling.adoc[verb smuggling], this
-  may change during processing of the request.
+| The HTTP verb used to make this request, lowercased and in keyword form.
 
 | :server-name
 | Yes

@@ -150,117 +150,117 @@
 (def verbose-routes                                         ;; the verbose hierarchical data structure
   (expand-routes
     (verbose/expand-verbose-routes
-      `[{:app-name :public
-         :host     "example.com"
-         ;;    :interceptors []
-         :children [{:path     "/"
-                     ;; :interceptors []
-                     ;;                :verbs {:get {:handler home-page :interceptors []}
-                     :verbs    {:get home-page}
-                     :children [{:path  "/child-path"
-                                 :verbs {:get trailing-slash}}]}
-                    {:path     "/user"
-                     :verbs    {:get  list-users
-                                :post add-user}
-                     :children [{:path        "/:user-id"
-                                 :constraints {:user-id #"[0-9]+"}
-                                 :verbs       {:put update-user}
-                                 :children    [{:constraints {:view #"long|short"}
-                                                :verbs       {:get view-user}}]}]}]}
-        {:app-name :admin
-         :scheme   :https
-         :host     "admin.example.com"
-         :port     9999
-         :children [{:path  "/demo/site-one/*site-path"
-                     ;; :verbs {:get {:name :site-one-demo :handler (site-demo "one") :interceptors []}}
-                     :verbs {:get {:route-name :site-one-demo
-                                   :handler    (site-demo "one")}}}
-                    {:path  "/demo/site-two/*site-path"
-                     :verbs {:get {:route-name :site-two-demo
-                                   :handler    (site-demo "two")}}}
-                    {:path  "/user/:user-id/delete"
-                     :verbs {:delete delete-user}}]}
-        {:children [{:path  "/logout"
-                     :verbs {:any logout}}
-                    {:path     "/search"
-                     :verbs    {:get search-form}
-                     ;; This is a conflict for any router except linear-matcher
-                     :children [{:constraints {:id #"[0-9]+"}
-                                 :verbs       {:get search-id}}
-                                {:constraints {:q #".+"}
-                                 :verbs       {:get search-query}}]}
-                    {:path         "/intercepted"
-                     :verbs        {:get {:route-name :intercepted
-                                          :handler    request-inspection}}
-                     :interceptors [interceptor-1 interceptor-2]}
-                    {:path         "/intercepted-by-fn-symbol"
-                     :verbs        {:get {:route-name :intercepted-by-fn-symbol
-                                          :handler    request-inspection}}
-                     :interceptors [interceptor-3]}
-                    {:path         "/intercepted-by-fn-list"
-                     :verbs        {:get {:route-name :intercepted-by-fn-list
-                                          :handler    request-inspection}}
-                     :interceptors [(interceptor-3 ::fn-called-explicitly)]}
-                    {:path     "/trailing-slash/"
-                     :children [{:path  "/child-path"
-                                 :verbs {:get {:route-name :admin-trailing-slash
-                                               :handler    trailing-slash}}}]}
-                    {:path         "/hierarchical"
-                     :interceptors [interceptor-1]
-                     :children     [{:path         "/intercepted"
-                                     :interceptors [interceptor-2]
-                                     :verbs        {:get {:route-name :hierarchical-intercepted
-                                                          :handler    request-inspection}}}]}
-                    {:path  "/terminal/intercepted"
-                     :verbs {:get {:route-name   :terminal-intercepted
-                                   :handler      request-inspection
-                                   :interceptors [interceptor-1 interceptor-2]}}}]}])))
+      [{:app-name :public
+        :host     "example.com"
+        ;;    :interceptors []
+        :children [{:path     "/"
+                    ;; :interceptors []
+                    ;;                :verbs {:get {:handler home-page :interceptors []}
+                    :verbs    {:get #'home-page}
+                    :children [{:path  "/child-path"
+                                :verbs {:get #'trailing-slash}}]}
+                   {:path     "/user"
+                    :verbs    {:get  #'list-users
+                               :post #'add-user}
+                    :children [{:path        "/:user-id"
+                                :constraints {:user-id #"[0-9]+"}
+                                :verbs       {:put #'update-user}
+                                :children    [{:constraints {:view #"long|short"}
+                                               :verbs       {:get #'view-user}}]}]}]}
+       {:app-name :admin
+        :scheme   :https
+        :host     "admin.example.com"
+        :port     9999
+        :children [{:path  "/demo/site-one/*site-path"
+                    ;; :verbs {:get {:name :site-one-demo :handler (site-demo "one") :interceptors []}}
+                    :verbs {:get {:route-name :site-one-demo
+                                  :handler    (site-demo "one")}}}
+                   {:path  "/demo/site-two/*site-path"
+                    :verbs {:get {:route-name :site-two-demo
+                                  :handler    (site-demo "two")}}}
+                   {:path  "/user/:user-id/delete"
+                    :verbs {:delete #'delete-user}}]}
+       {:children [{:path  "/logout"
+                    :verbs {:any #'logout}}
+                   {:path     "/search"
+                    :verbs    {:get #'search-form}
+                    ;; This is a conflict for any router except linear-matcher
+                    :children [{:constraints {:id #"[0-9]+"}
+                                :verbs       {:get #'search-id}}
+                               {:constraints {:q #".+"}
+                                :verbs       {:get #'search-query}}]}
+                   {:path         "/intercepted"
+                    :verbs        {:get {:route-name :intercepted
+                                         :handler    #'request-inspection}}
+                    :interceptors [#'interceptor-1 #'interceptor-2]}
+                   {:path         "/intercepted-by-fn-var"
+                    :verbs        {:get {:route-name :intercepted-by-fn-var
+                                         :handler    #'request-inspection}}
+                    :interceptors [#'interceptor-3]}
+                   {:path         "/intercepted-by-fn-list"
+                    :verbs        {:get {:route-name :intercepted-by-fn-list
+                                         :handler    #'request-inspection}}
+                    :interceptors [(interceptor-3 ::fn-called-explicitly)]}
+                   {:path     "/trailing-slash/"
+                    :children [{:path  "/child-path"
+                                :verbs {:get {:route-name :admin-trailing-slash
+                                              :handler    #'trailing-slash}}}]}
+                   {:path         "/hierarchical"
+                    :interceptors [#'interceptor-1]
+                    :children     [{:path         "/intercepted"
+                                    :interceptors [#'interceptor-2]
+                                    :verbs        {:get {:route-name :hierarchical-intercepted
+                                                         :handler    #'request-inspection}}}]}
+                   {:path  "/terminal/intercepted"
+                    :verbs {:get {:route-name   :terminal-intercepted
+                                  :handler      #'request-inspection
+                                  :interceptors [#'interceptor-1 #'interceptor-2]}}}]}])))
 
 (def terse-routes                                           ;; the terse hierarchical data structure
   (expand-routes
-    `[[:public "example.com"
-       ["/" {:get home-page}
-        ["/child-path" {:get trailing-slash}]]
-       ["/user" {:get  list-users
-                 :post add-user}
-        ["/:user-id"
-         ^:constraints {:user-id #"[0-9]+"}
-         {:put update-user}
-         [^:constraints {:view #"long|short"}
-          {:get view-user}]]]]
-      [:admin :https "admin.example.com" 9999
-       ["/demo/site-one/*site-path" {:get [:site-one-demo (site-demo "one")]}]
-       ["/demo/site-two/*site-path" {:get [:site-two-demo (site-demo "two")]}]
-       ["/user/:user-id/delete" {:delete delete-user}]]
-      [["/logout" {:any logout}]
-       ["/search" {:get search-form}
-        [^:constraints {:id #"[0-9]+"} {:get search-id}]
-        [^:constraints {:q #".+"} {:get search-query}]]
-       ["/intercepted" {:get [:intercepted request-inspection]}
-        ^:interceptors [interceptor-1 interceptor-2]]
-       ["/intercepted-by-fn-symbol" {:get [:intercepted-by-fn-symbol request-inspection]}
-        ^:interceptors [interceptor-3]]
-       ["/intercepted-by-fn-list" {:get [:intercepted-by-fn-list request-inspection]}
-        ^:interceptors [(interceptor-3 ::fn-called-explicitly)]]
-       ["/trailing-slash/"
-        ["/child-path" {:get [:admin-trailing-slash trailing-slash]}]]
-       ["/hierarchical" ^:interceptors [interceptor-1]
-        ["/intercepted" ^:interceptors [interceptor-2]
-         {:get [:hierarchical-intercepted request-inspection]}]]
-       ["/terminal/intercepted"
-        {:get [:terminal-intercepted ^:interceptors [interceptor-1 interceptor-2] request-inspection]}]]]))
+    [[:public "example.com"
+      ["/" {:get #'home-page}
+       ["/child-path" {:get #'trailing-slash}]]
+      ["/user" {:get  #'list-users
+                :post #'add-user}
+       ["/:user-id"
+        ^:constraints {:user-id #"[0-9]+"}
+        {:put #'update-user}
+        [^:constraints {:view #"long|short"}
+         {:get #'view-user}]]]]
+     [:admin :https "admin.example.com" 9999
+      ["/demo/site-one/*site-path" {:get [:site-one-demo (site-demo "one")]}]
+      ["/demo/site-two/*site-path" {:get [:site-two-demo (site-demo "two")]}]
+      ["/user/:user-id/delete" {:delete #'delete-user}]]
+     [["/logout" {:any #'logout}]
+      ["/search" {:get #'search-form}
+       [^:constraints {:id #"[0-9]+"} {:get #'search-id}]
+       [^:constraints {:q #".+"} {:get #'search-query}]]
+      ["/intercepted" {:get [:intercepted #'request-inspection]}
+       ^:interceptors [#'interceptor-1 #'interceptor-2]]
+      ["/intercepted-by-fn-var" {:get [:intercepted-by-fn-var #'request-inspection]}
+       ^:interceptors [#'interceptor-3]]
+      ["/intercepted-by-fn-list" {:get [:intercepted-by-fn-list #'request-inspection]}
+       ^:interceptors [(interceptor-3 ::fn-called-explicitly)]]
+      ["/trailing-slash/"
+       ["/child-path" {:get [:admin-trailing-slash #'trailing-slash]}]]
+      ["/hierarchical" ^:interceptors [#'interceptor-1]
+       ["/intercepted" ^:interceptors [#'interceptor-2]
+        {:get [:hierarchical-intercepted #'request-inspection]}]]
+      ["/terminal/intercepted"
+       {:get [:terminal-intercepted ^:interceptors [#'interceptor-1 #'interceptor-2] #'request-inspection]}]]]))
 
 (def map-routes
   ;; One limitation is you can't control hostname or protocol
   (expand-routes
-    `{"/" {:get          home-page
-           "/child-path" {:get trailing-slash}
-           "/user"       {:get        list-users
-                          :post       add-user
-                          "/:user-id" {:constraints {:user-id #"[0-9]+"}
-                                       :put         update-user
-                                       ;; Note another limitation of map-routes is the inability to do per-verb constraints
-                                       :get         view-user}}}}))
+    {"/" {:get          #'home-page
+          "/child-path" {:get #'trailing-slash}
+          "/user"       {:get        #'list-users
+                         :post       #'add-user
+                         "/:user-id" {:constraints {:user-id #"[0-9]+"}
+                                      :put         #'update-user
+                                      ;; Note another limitation of map-routes is the inability to do per-verb constraints
+                                      :get         #'view-user}}}}))
 
 (def data-map-routes
   (expand-routes
@@ -296,7 +296,7 @@
        [^:constraints {:q #".+"} {:get search-query}]]
       ["/intercepted" {:get [:intercepted request-inspection]}
        ^:interceptors [interceptor-1 interceptor-2]]
-      ["/intercepted-by-fn-symbol" {:get [:intercepted-by-fn-symbol request-inspection]}
+      ["/intercepted-by-fn-var" {:get [:intercepted-by-fn-var request-inspection]}
        ^:interceptors [(interceptor-3)]]
       ["/intercepted-by-fn-list" {:get [:intercepted-by-fn-list request-inspection]}
        ^:interceptors [(interceptor-3 ::fn-called-explicitly)]]
@@ -308,41 +308,41 @@
       ["/terminal/intercepted"
        {:get [:terminal-intercepted ^:interceptors [interceptor-1 interceptor-2] request-inspection]}]]]))
 
-(def syntax-quote-data-routes
+(def var-data-routes
   (expand-routes
     (let [one "one"
           two "two"]
-      `[[:public "example.com"
-         ["/" {:get home-page}
-          ["/child-path" {:get trailing-slash}]]
-         ["/user" {:get  list-users
-                   :post add-user}
-          ["/:user-id"
-           ^:constraints {:user-id #"[0-9]+"}
-           {:put update-user}
-           [^:constraints {:view #"long|short"}
-            {:get view-user}]]]]
-        [:admin :https "admin.example.com" 9999
-         ["/demo/site-one/*site-path" {:get [:site-one-demo (site-demo ~one)]}]
-         ["/demo/site-two/*site-path" {:get [:site-two-demo (site-demo ~two)]}]
-         ["/user/:user-id/delete" {:delete delete-user}]]
-        [["/logout" {:any logout}]
-         ["/search" {:get search-form}
-          [^:constraints {:id #"[0-9]+"} {:get search-id}]
-          [^:constraints {:q #".+"} {:get search-query}]]
-         ["/intercepted" {:get [:intercepted request-inspection]}
-          ^:interceptors [interceptor-1 interceptor-2]]
-         ["/intercepted-by-fn-symbol" {:get [:intercepted-by-fn-symbol request-inspection]}
-          ^:interceptors [interceptor-3]]
-         ["/intercepted-by-fn-list" {:get [:intercepted-by-fn-list request-inspection]}
-          ^:interceptors [(interceptor-3 ::fn-called-explicitly)]]
-         ["/trailing-slash/"
-          ["/child-path" {:get [:admin-trailing-slash trailing-slash]}]]
-         ["/hierarchical" ^:interceptors [interceptor-1]
-          ["/intercepted" ^:interceptors [interceptor-2]
-           {:get [:hierarchical-intercepted request-inspection]}]]
-         ["/terminal/intercepted"
-          {:get [:terminal-intercepted ^:interceptors [interceptor-1 interceptor-2] request-inspection]}]]])))
+      [[:public "example.com"
+        ["/" {:get #'home-page}
+         ["/child-path" {:get #'trailing-slash}]]
+        ["/user" {:get  #'list-users
+                  :post #'add-user}
+         ["/:user-id"
+          ^:constraints {:user-id #"[0-9]+"}
+          {:put #'update-user}
+          [^:constraints {:view #"long|short"}
+           {:get #'view-user}]]]]
+       [:admin :https "admin.example.com" 9999
+        ["/demo/site-one/*site-path" {:get [:site-one-demo (site-demo one)]}]
+        ["/demo/site-two/*site-path" {:get [:site-two-demo (site-demo two)]}]
+        ["/user/:user-id/delete" {:delete #'delete-user}]]
+       [["/logout" {:any #'logout}]
+        ["/search" {:get #'search-form}
+         [^:constraints {:id #"[0-9]+"} {:get #'search-id}]
+         [^:constraints {:q #".+"} {:get #'search-query}]]
+        ["/intercepted" {:get [:intercepted #'request-inspection]}
+         ^:interceptors [#'interceptor-1 #'interceptor-2]]
+        ["/intercepted-by-fn-var" {:get [:intercepted-by-fn-var #'request-inspection]}
+         ^:interceptors [#'interceptor-3]]
+        ["/intercepted-by-fn-list" {:get [:intercepted-by-fn-list #'request-inspection]}
+         ^:interceptors [(interceptor-3 ::fn-called-explicitly)]]
+        ["/trailing-slash/"
+         ["/child-path" {:get [:admin-trailing-slash #'trailing-slash]}]]
+        ["/hierarchical" ^:interceptors [#'interceptor-1]
+         ["/intercepted" ^:interceptors [#'interceptor-2]
+          {:get [:hierarchical-intercepted #'request-inspection]}]]
+        ["/terminal/intercepted"
+         {:get [:terminal-intercepted ^:interceptors [#'interceptor-1 #'interceptor-2] #'request-inspection]}]]])))
 
 (def id #"[0-9]+")
 
@@ -366,57 +366,52 @@
       ["/search" :get search-query :constraints {:q #".+"}]
       ["/search" :get search-form]
       ["/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :intercepted]
-      ["/intercepted-by-fn-symbol" :get [(interceptor-3) request-inspection] :route-name :intercepted-by-fn-symbol]
+      ["/intercepted-by-fn-var" :get [(interceptor-3) request-inspection] :route-name :intercepted-by-fn-var]
       ["/intercepted-by-fn-list" :get [(interceptor-3 ::fn-called-explicitly) request-inspection] :route-name :intercepted-by-fn-list]
       ["/trailing-slash/child-path" :get trailing-slash :route-name :admin-trailing-slash]
       ["/hierarchical/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :hierarchical-intercepted]
       ["/terminal/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :terminal-intercepted]}))
 
-(def quoted-tabular-routes
+(def var-tabular-routes
   (expand-routes
-    `#{{:app-name :public :host "example.com"}
-       ["/" :get [home-page]]
-       ["/child-path" :get trailing-slash]
-       ["/user" :get list-users]
-       ["/user" :post add-user]
-       ["/user/:user-id" :get view-user :constraints {:user-id #"[0-9]+" :view #"long|short"}]
-       ["/user/:user-id" :put update-user :constraints {:user-id #"[0-9]+"}]}
-    `#{{:app-name :admin :scheme :https :host "admin.example.com" :port 9999}
-       ["/demo/site-one/*site-path" :get (site-demo "one") :route-name :site-one-demo]
-       ["/demo/site-two/*site-path" :get (site-demo "two") :route-name :site-two-demo]
-       ["/user/:user-id/delete" :delete delete-user]}
-    `#{["/logout" :any logout]
-       ["/search" :get search-id :constraints {:id #"[0-9]+"}]
-       ["/search" :get search-query :constraints {:q #".+"}]
-       ["/search" :get search-form]
-       ["/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :intercepted]
-       ["/intercepted-by-fn-symbol" :get [(interceptor-3) request-inspection] :route-name :intercepted-by-fn-symbol]
-       ["/intercepted-by-fn-list" :get [(interceptor-3 ::fn-called-explicitly) request-inspection] :route-name :intercepted-by-fn-list]
-       ["/trailing-slash/child-path" :get trailing-slash :route-name :admin-trailing-slash]
-       ["/hierarchical/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :hierarchical-intercepted]
+    #{{:app-name :public :host "example.com"}
+      ["/" :get [#'home-page]]
+      ["/child-path" :get #'trailing-slash]
+      ["/user" :get #'list-users]
+      ["/user" :post #'add-user]
+      ["/user/:user-id" :get #'view-user :constraints {:user-id #"[0-9]+" :view #"long|short"}]
+      ["/user/:user-id" :put #'update-user :constraints {:user-id #"[0-9]+"}]}
+    #{{:app-name :admin :scheme :https :host "admin.example.com" :port 9999}
+      ["/demo/site-one/*site-path" :get (site-demo "one") :route-name :site-one-demo]
+      ["/demo/site-two/*site-path" :get (site-demo "two") :route-name :site-two-demo]
+      ["/user/:user-id/delete" :delete #'delete-user]}
+    #{["/logout" :any #'logout]
+      ["/search" :get #'search-id :constraints {:id #"[0-9]+"}]
+      ["/search" :get #'search-query :constraints {:q #".+"}]
+      ["/search" :get #'search-form]
+      ["/intercepted" :get [#'interceptor-1 #'interceptor-2 #'request-inspection] :route-name :intercepted]
+      ["/intercepted-by-fn-var" :get [(interceptor-3) #'request-inspection] :route-name :intercepted-by-fn-var]
+      ["/intercepted-by-fn-list" :get [(interceptor-3 ::fn-called-explicitly) #'request-inspection] :route-name :intercepted-by-fn-list]
+      ["/trailing-slash/child-path" :get #'trailing-slash :route-name :admin-trailing-slash]
+      ["/hierarchical/intercepted" :get [#'interceptor-1 #'interceptor-2 #'request-inspection] :route-name :hierarchical-intercepted]
+      ["/terminal/intercepted" :get [#'interceptor-1 #'interceptor-2 #'request-inspection] :route-name :terminal-intercepted]}))
+
+(def static-var-tabular-routes
+  (expand-routes
+    #{["/logout" :any #'logout]
+      ["/search" :get #'search-query :constraints {:q #".+"}]
+      ["/search" :post #'search-form]
+      ["/intercepted" :get [#'interceptor-1 #'interceptor-2 #'request-inspection] :route-name :intercepted]
+      ["/intercepted-by-fn-var" :get [(interceptor-3) #'request-inspection] :route-name :intercepted-by-fn-var]
+      ["/intercepted-by-fn-list" :get [(interceptor-3 ::fn-called-explicitly) #'request-inspection] :route-name :intercepted-by-fn-list]
+      ["/trailing-slash/child-path" :get #'trailing-slash :route-name :admin-trailing-slash]
+      ["/hierarchical/intercepted" :get [#'interceptor-1 #'interceptor-2 #'request-inspection] :route-name :hierarchical-intercepted]
        ["/terminal/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :terminal-intercepted]}))
 
-(def static-quoted-tabular-routes
-  (expand-routes
-    `#{["/logout" :any logout]
-       ["/search" :get search-query :constraints {:q #".+"}]
-       ["/search" :post search-form]
-       ["/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :intercepted]
-       ["/intercepted-by-fn-symbol" :get [(interceptor-3) request-inspection] :route-name :intercepted-by-fn-symbol]
-       ["/intercepted-by-fn-list" :get [(interceptor-3 ::fn-called-explicitly) request-inspection] :route-name :intercepted-by-fn-list]
-       ["/trailing-slash/child-path" :get trailing-slash :route-name :admin-trailing-slash]
-       ["/hierarchical/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :hierarchical-intercepted]
-       ["/terminal/intercepted" :get [interceptor-1 interceptor-2 request-inspection] :route-name :terminal-intercepted]}))
-
-;; HTTP verb-smuggling in query string is disabled here:
 (defn make-linker
   [routes]
-  (route/url-for-routes routes :method-param nil))
-;; but enabled here:
-(defn make-action
-  [routes]
-  (route/form-action-for-routes routes))
-;; and here:
+  (route/url-for-routes routes))
+
 (def app-router route/router)
 ;(defn app-router
 ;  ([routes]
@@ -444,7 +439,6 @@
                        :path-info      uri
                        :query-string   query}}
             (interceptor.chain/enqueue [route/query-params
-                                        (route/method-param)
                                         (app-router routes router-impl)])
             interceptor.chain/execute)]
     (when route
@@ -458,7 +452,6 @@
   [table router-impl query]
   (-> query
       (interceptor.chain/enqueue [route/query-params
-                                  (route/method-param)
                                   (app-router table router-impl)])
       interceptor.chain/execute))
 
@@ -481,9 +474,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest fire-interceptors-prefix-tree
   (test-fire-interceptors :prefix-tree))
@@ -512,9 +505,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest fire-hierarchical-interceptors
   (test-fire-hierarchical-interceptors :prefix-tree)
@@ -537,9 +530,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest fire-terminal-interceptors-prefix-tree
   (test-fire-terminal-interceptors :prefix-tree))
@@ -557,7 +550,7 @@
 ;                   (-> (test-query-execute routes {:request {:request-method :get
 ;                                                             :scheme "do-not-match-scheme"
 ;                                                             :server-name "do-not-match-host"
-;                                                             :path-info "/intercepted-by-fn-symbol"
+;                                                             :path-info "/intercepted-by-fn-var"
 ;                                                             :query-params {}}})
 ;                       :response
 ;                       :request
@@ -565,7 +558,7 @@
 ;       verbose-routes
 ;       terse-routes
 ;       data-routes
-;       syntax-quote-data-routes))
+;       var-data-routes))
 
 (defn test-fire-interceptor-fn-list [router-impl-key]
   (are [routes] (= ::fn-called-explicitly
@@ -582,9 +575,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest fire-interceptor-fn-list-prefix-tree
   (test-fire-interceptor-fn-list :prefix-tree))
@@ -617,9 +610,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest match-update-user-prefix-tree
   (test-match-update-user :prefix-tree))
@@ -636,9 +629,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest match-logout-prefix-tree
   (test-match-logout :prefix-tree))
@@ -662,9 +655,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest match-non-root-trailing-slash-prefix-tree
   (test-match-non-root-trailing-slash :prefix-tree))
@@ -688,9 +681,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest match-root-trailing-slash-prefix-tree
   (test-match-root-trailing-slash :prefix-tree))
@@ -707,9 +700,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest check-host-prefix-tree
   (test-check-host :prefix-tree))
@@ -732,9 +725,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes))
+    var-tabular-routes))
 
 (deftest match-demo-one-prefix-tree
   (test-match-demo-one :prefix-tree))
@@ -751,40 +744,40 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes)
   (are [routes] (= nil
                    (test-match routes router-impl-key :put "/user/abc" :host "example.com"))
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes)
   (are [routes] (= {:path-params {:user-id "123"} :query-params {:view "long"} :route-name ::view-user}
                    (test-match routes router-impl-key :get "/user/123" :scheme :http :host "example.com" :query "view=long"))
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes)
   (are [routes] (= nil
                    (test-match routes router-impl-key :get "/user/123" :scheme :http :host "example.com" :query "view=none"))
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes)
   (are [routes] (= nil
                    (test-match routes router-impl-key :get "/user/abc" :scheme :http :host "example.com" :query "view=long"))
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest match-user-constraints-prefix-tree
@@ -809,9 +802,9 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
+    var-data-routes
     tabular-routes
-    quoted-tabular-routes)
+    var-tabular-routes)
   (are [routes] (= ::search-query
                    ;; Routing on constraints is considered bad practice, and isn't supported by the prefix-tree router
                    ;(test-query-match routes :prefix-tree "/search" "q=foo")
@@ -819,8 +812,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes)
   (are [routes] (= ::search-form
                    ;; Routing on constraints is considered bad practice, and isn't supported by the prefix-tree router
@@ -829,8 +822,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes)
   (are [routes] (= ::search-form
                    ;; Routing on constraints is considered bad practice, and isn't supported by the prefix-tree router
@@ -839,8 +832,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest trailing-slash-link
@@ -851,8 +844,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest logout-link
@@ -860,8 +853,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest view-user-link
@@ -870,8 +863,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest view-user-link-on-non-standard-port
@@ -884,8 +877,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest delete-user-link
@@ -894,47 +887,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
-    tabular-routes))
-
-(deftest delete-user-action
-  (are [routes] (= {:action "https://admin.example.com:9999/user/456/delete?_method=delete"
-                    :method "post"}
-                   ((make-action routes) ::delete-user :app-name :admin :params {:user-id 456}))
-    verbose-routes
-    terse-routes
-    data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
-    tabular-routes))
-
-(deftest delete-user-action-without-verb-smuggling
-  (are [routes] (= {:action "https://admin.example.com:9999/user/456/delete"
-                    :method "delete"}
-                   ((make-action routes) ::delete-user
-                    :method-param nil
-                    :app-name :admin
-                    :params {:user-id 456}))
-    verbose-routes
-    terse-routes
-    data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
-    tabular-routes))
-
-(deftest delete-user-action-with-alternate-verb-param
-  (are [routes] (= {:action "https://admin.example.com:9999/user/456/delete?verb=delete"
-                    :method "post"}
-                   ((make-action routes) ::delete-user
-                    :method-param "verb"
-                    :app-name :admin
-                    :params {:user-id 456}))
-    verbose-routes
-    terse-routes
-    data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest delete-user-link-with-scheme
@@ -946,8 +900,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest delete-user-link-with-host
@@ -959,8 +913,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest delete-user-link-with-overrides
@@ -975,8 +929,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest delete-user-link-absolute
@@ -989,22 +943,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
-    tabular-routes))
-
-(deftest delete-user-action-with-host
-  (are [routes] (= {:action "/user/456/delete?_method=delete"
-                    :method "post"}
-                   ((make-action routes) ::delete-user
-                    :app-name :admin
-                    :params {:user-id 456}
-                    :request {:scheme :https :server-name "admin.example.com" :server-port 9999}))
-    verbose-routes
-    terse-routes
-    data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest search-id-link
@@ -1013,8 +953,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest search-id-with-host
@@ -1024,8 +964,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest search-id-link-with-extra-params
@@ -1035,8 +975,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))                                        ; order is undefined
 
 (deftest search-id-link-with-extra-params-and-fragment
@@ -1046,8 +986,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest search-query-link
@@ -1056,8 +996,8 @@
     verbose-routes
     terse-routes
     data-routes
-    syntax-quote-data-routes
-    quoted-tabular-routes
+    var-data-routes
+    var-tabular-routes
     tabular-routes))
 
 (deftest query-encoding
@@ -1125,10 +1065,10 @@
 
 (def ring-adaptation-routes                                 ;; When the handler for a verb is a ring style middleware, automagically treat it as an interceptor
   (expand-routes
-    `[[:ring-adaptation "ring-adapt.pedestal"
-       ["/adapted" {:get ring-style}]
-       ["/verbatim" {:get ring-adapted}]
-       ["/returned" {:get (make-ring-adapted)}]]]))
+    [[:ring-adaptation "ring-adapt.pedestal"
+      ["/adapted" {:get #'ring-style}]
+      ["/verbatim" {:get #'ring-adapted}]
+      ["/returned" {:get (make-ring-adapted)}]]]))
 
 (defn test-ring-adapting [router-impl-key]
   (are [path] (= "Oppa Ring Style!" (-> ring-adaptation-routes
@@ -1169,13 +1109,13 @@
 
 (def overridden-routes
   (expand-routes
-    `[[:overridden-routes "overridden.pedestal"
-       ["/resource" {:get overridden-handler}]]]))
+    [[:overridden-routes "overridden.pedestal"
+      ["/resource" {:get #'overridden-handler}]]]))
 
 (def overriding-routes
   (expand-routes
-    `[[:overridden-routes "overridden.pedestal"
-       ["/resource" {:get overriding-handler}]]]))
+    [[:overridden-routes "overridden.pedestal"
+      ["/resource" {:get #'overriding-handler}]]]))
 
 (defn test-overriding-routes [router-impl-key]
   (let [router (app-router #(deref #'overridden-routes) router-impl-key)
@@ -1186,7 +1126,6 @@
                           :query-params   {}}}]
     (is (= "Overridden" (-> (interceptor.chain/enqueue* query
                                                         route/query-params
-                                                        (route/method-param)
                                                         router)
                             interceptor.chain/execute
                             :response
@@ -1195,7 +1134,6 @@
     (is (= "Overriding" (with-redefs [overridden-routes overriding-routes]
                           (-> (interceptor.chain/enqueue* query
                                                           route/query-params
-                                                          (route/method-param)
                                                           router)
                               interceptor.chain/execute
                               :response
@@ -1215,61 +1153,17 @@
   (let [verbose-route-names           (set (map :route-name verbose-routes))
         terse-route-names             (set (map :route-name terse-routes))
         data-route-names              (set (map :route-name data-routes))
-        syntax-quote-data-route-names (set (map :route-name syntax-quote-data-routes))
+        var-data-route-names (set (map :route-name var-data-routes))
         tabular-route-names           (set (map :route-name tabular-routes))]
     (is (and (empty? (set/difference verbose-route-names terse-route-names))
              (empty? (set/difference terse-route-names data-route-names))
-             (empty? (set/difference data-route-names syntax-quote-data-route-names))
-             (empty? (set/difference syntax-quote-data-route-names tabular-route-names)))
+             (empty? (set/difference data-route-names var-data-route-names))
+             (empty? (set/difference var-data-route-names tabular-route-names)))
         "Route names for all routing syntaxes match")))
 
 (deftest url-for-without-*url-for*-should-error-properly
   (is (thrown-with-msg? ExceptionInfo #"\*url-for\* not bound"
                         (route/url-for :my-route))))
-
-(deftest method-param-test
-  (let [context {:request {:request-method :post}}]
-    (is (= {:request {:request-method :delete}}
-           ((:enter (route/method-param))
-            (assoc-in context [:request :query-params :_method] "delete")))
-        "extracts method from :query-params :_method by default")
-    (is (= {:request {:request-method :delete}}
-           ((:enter (route/method-param :_method))
-            (assoc-in context [:request :query-params :_method] "delete")))
-        "is configurable to extract method from param in :query-params (old interface)")
-    (is (= {:request {:request-method :put}}
-           ((:enter (route/method-param [:body-params "_method"]))
-            (assoc-in context [:request :body-params "_method"] "put")))
-        "is configurable to extract method from any path in request")))
-
-(deftest method-param-only-overrides-post-test
-  ;; A smuggled method must not move a request between the methods that anti-forgery
-  ;; does not check (GET, HEAD, OPTIONS) and those it does, in either direction.
-  (let [enter   (:enter (route/method-param))
-        smuggle (fn [method value]
-                  (:request (enter {:request {:request-method method
-                                              :query-params   {:_method value}}})))]
-    (testing "a POST can become any other method, including a custom verb"
-      (are [value method] (= {:request-method method} (smuggle :post value))
-        "put" :put
-        "patch" :patch
-        "delete" :delete
-        "stats" :stats
-        :delete :delete))
-    (testing "only a POST is overridden"
-      (are [method] (= {:request-method method :query-params {:_method "delete"}}
-                       (smuggle method "delete"))
-        :get :head :options :put :patch :delete))
-    (testing "a POST does not become a safe method"
-      (are [value] (= {:request-method :post :query-params {:_method value}}
-                      (smuggle :post value))
-        "get" "head" "options" :get))
-    (testing "a value that is not a method name is ignored"
-      (are [value] (= {:request-method :post :query-params {:_method value}}
-                      (smuggle :post value))
-        ;; _method repeated in the query string
-        ["delete" "put"]
-        42))))
 
 ;; Issue 314 - url-for-routes doesn't let you specify a default
 ;; app-name option value
@@ -1406,7 +1300,7 @@
 
 (def routes-with-params
   (expand-routes
-    `[[["/a/:a/b/:b" {:any echo-request}]]]))
+    [[["/a/:a/b/:b" {:any #'echo-request}]]]))
 
 (deftest non-matching-routes-should-404
   (are [path]
@@ -1427,8 +1321,8 @@
 
 (deftest nested-path-params
   (let [routes          (fn [spec] (-> spec expand-routes :routes first))
-        terse-with-root `[[["/base/:resource/:thing" {:get add-user}]]]
-        terse-sans-root `[[["/:resource/:thing" {:get add-user}]]]
+        terse-with-root [[["/base/:resource/:thing" {:get #'add-user}]]]
+        terse-sans-root [[["/:resource/:thing" {:get #'add-user}]]]
         table-with-root #{["/base/:resource/:thing" :get add-user]}
         table-sans-root #{["/:resource/:thing" :get add-user]}]
     (testing "path parts extracted with root"
@@ -1455,10 +1349,10 @@
   (are [req]
     (let [full-req {:request
                     (merge {:request-method :get} req)}]
-      (= (:route-name (test-query-execute static-quoted-tabular-routes :map-tree full-req))
-         (:route-name (test-query-execute static-quoted-tabular-routes :prefix-tree full-req))
-         (:route-name (test-query-execute static-quoted-tabular-routes :linear-search full-req))
-         (:route-name (test-query-execute static-quoted-tabular-routes :sawtooth full-req))))
+      (= (:route-name (test-query-execute static-var-tabular-routes :map-tree full-req))
+         (:route-name (test-query-execute static-var-tabular-routes :prefix-tree full-req))
+         (:route-name (test-query-execute static-var-tabular-routes :linear-search full-req))
+         (:route-name (test-query-execute static-var-tabular-routes :sawtooth full-req))))
     {:path-info "/search" :query-string nil}
     {:path-info "/search" :query-string "q=1234"}
     {:request-method :put :path-info "/search" :query-string "q=1234"}
@@ -1467,9 +1361,9 @@
     {:request-method :post :path-info "/logout"}))
 
 (deftest url-param-trailing-slash
-  (let [routes (expand-routes `[[["/api/" {:get list-users}]
-                                 ["/things/:date"
-                                  ["/" {:get home-page}]]]])
+  (let [routes (expand-routes [[["/api/" {:get #'list-users}]
+                                ["/things/:date"
+                                 ["/" {:get #'home-page}]]]])
         rts-fn (route/url-for-routes routes)]
     (is (= "/things/2017-01-23/"
            (rts-fn ::home-page :params {:date "2017-01-23"})))
@@ -1496,7 +1390,7 @@
 (deftest verb-neutral-table-routes
   (let [test-routes      (expand-routes
                            (table-routes {:verbs #{:walk :open :read :clunk :stat :wstat :version}}
-                                         #{["/hello" :walk `home-page]}))
+                                         #{["/hello" :walk #'home-page]}))
         test-request     {:path-info "/hello" :request-method :walk}
         test-bad-request {:path-info "/hello" :request-method :clunk}
         test-routers     [(map-tree/router test-routes)
@@ -1506,7 +1400,7 @@
     (is (try
           ;; `thrown` won't work with Compiler/AssertionErrors
           (table-routes {:verbs #{:walk :open :read :clunk :stat :wstat :version}}
-                        (expand-routes #{["/hello" :remove `home-page]}))
+                        (expand-routes #{["/hello" :remove #'home-page]}))
           false
           (catch AssertionError _
             true)))))
@@ -1516,7 +1410,7 @@
   ;; throw an exception when a context path is supplied.
   ;; see https://github.com/pedestal/pedestal/issues/610
 
-  (let [routes (expand-routes #{["/:a-parameter" :get `home-page]})]
+  (let [routes (expand-routes #{["/:a-parameter" :get #'home-page]})]
     (is (= "/some/context/a-value"
            ((route/url-for-routes routes) ::home-page :params {:a-parameter "a-value"} :context "some/context")))))
 
@@ -1529,8 +1423,8 @@
                          verb))
 
 (deftest wildcard-trumps-static-under-prefix-tree
-  (let [routes #{["/users/:id" :get [`view-user] :route-name ::view-user :constraints {:id #"\d+"}]
-                 ["/users/logout" :post [`logout] :route-name ::logout]}]
+  (let [routes #{["/users/:id" :get [#'view-user] :route-name ::view-user :constraints {:id #"\d+"}]
+                 ["/users/logout" :post [#'logout] :route-name ::logout]}]
     (is (= nil
            (attempt-route routes :prefix-tree :get "/users/abc")))
 
@@ -1558,7 +1452,7 @@
 (deftest routes-check-for-unexpanded-routes
   ;; Ensure that all the built-in routers can tell the difference between a fragment and a fully expanded
   ;; routing table.
-  (let [fragment (table-routes `[["/users" :get list-users]])]
+  (let [fragment (table-routes [["/users" :get #'list-users]])]
     (doseq [router-fn [linear-search/router
                        map-tree/router
                        prefix-tree/router

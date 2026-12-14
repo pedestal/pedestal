@@ -30,7 +30,7 @@
    (let [{::keys [span]} context
          path' (or path (get-in context [:request :uri]))]
      (when span
-       (let [;; Recompute the method name in case there was verb-smuggling
+       (let [;; Recompute the method name, in case an interceptor changed it
              method-name (-> context :request :request-method name string/upper-case)
              span-name   (str method-name " " path')]
          (-> span

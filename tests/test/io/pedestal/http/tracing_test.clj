@@ -162,7 +162,7 @@
 
              (is (= 1 @*cleanup-invoked))))
 
-(deftest smuggled-verb
+(deftest method-changed-by-an-interceptor
   (verifying [(t/create-span "unrouted" {:http.request.method "GET"
                                          :scheme              "unknown"
                                          :server.port         9999}) span-builder once

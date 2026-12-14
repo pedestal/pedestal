@@ -9,9 +9,9 @@
 ;
 ; You must not remove this notice, or any other, from this software.
 
-(ns io.pedestal.http.request.map
-  "Responsible for converting incoming HttpServletRequest into
-  a Ring-compatible request map."
+(ns ^:no-doc io.pedestal.http.request.map
+  "Internal: converts an incoming HttpServletRequest into
+  a Ring-compatible request map; subject to change at any time."
   (:require [clojure.string :as string])
   (:import (jakarta.servlet Servlet)
            (jakarta.servlet.http HttpServletRequest HttpServletResponse)))

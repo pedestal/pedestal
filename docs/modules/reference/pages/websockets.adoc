@@ -102,12 +102,38 @@ The following option is supported by all network connectors:
 | :subprotocols
 | Vector of String
 | An optional list of WebSocket subprotocols supported by the endpoint.
-  During the upgrade handshake, the client and server negotiate which subprotocol to use;
-  the server selects the first entry in `:subprotocols` that the client also supports and
-  echoes it in the `Sec-WebSocket-Protocol` response header.
+  During the upgrade handshake, the client and server negotiate which subprotocol to use, and
+  the server echoes the selected one in the `Sec-WebSocket-Protocol` response header.
+  When the client offers more than one of them, the connectors select differently; see the note below.
   Supported by the Jetty and Http-Kit connectors.
 
 |===
+
+[NOTE]
+====
+When the client offers more than one of the endpoint's subprotocols, Http-Kit selects the first entry in
+`:subprotocols` that the client also supports, while Jetty selects the first of them in the client's order,
+which is the default of the Jakarta WebSocket API.
+To make Jetty select by the order of `:subprotocols`, use the Jetty-specific `:configure` option (below) to set a
+`jakarta.websocket.server.ServerEndpointConfig.Configurator` that overrides `getNegotiatedSubprotocol`:
+
+[source,clojure]
+----
+(import '(jakarta.websocket.server ServerEndpointConfig$Builder ServerEndpointConfig$Configurator))
+
+(def server-order-configurator
+  (proxy [ServerEndpointConfig$Configurator] []
+    (getNegotiatedSubprotocol [supported requested]
+      ;; supported: the endpoint's :subprotocols; requested: the client's list
+      (or (first (filter (set requested) supported)) ""))))
+
+(websocket-interceptor ::chat
+  {:subprotocols ["chat.v2" "chat.v1"]
+   :configure    (fn [^ServerEndpointConfig$Builder builder]
+                   (.configurator builder server-order-configurator))
+   :on-open      start-chat})
+----
+====
 
 Additional options may be supported by specific network connectors.
 Unrecognized keys are silently ignored.
@@ -220,13 +246,18 @@ the built-in approach to transmitting messages does not.
 [#upgrade]
 == Upgrading from Pedestal 0.7
 
-In Pedestal 0.7, WebSockets are specified using the :io.pedestal.http/websockets key of
-the service map.  This approach is supported in Pedestal 0.8, but is *deprecated*, and may
-be removed in a later release entirely.
+In Pedestal 0.7, WebSockets were specified using the :io.pedestal.http/websockets key of
+the service map.  This approach was deprecated in Pedestal 0.8, and removed in Pedestal 1.0: a :websockets key
+in the connector map throws an exception.
 
-WebSocket requests are routed entirely outside of the xref:interceptors.adoc[interceptor chain], so they do not
+Those WebSocket requests were routed entirely outside of the xref:interceptors.adoc[interceptor chain], so they did not
 benefit from logging, exception handling, telemetry, or any other application-specific behaviors
 provided by the interceptor chain.
 
 In the service map, the :io.pedestal.http/websockets key
-maps string routes to endpoint maps.  There is no facility for using path parameters in these requests.
+mapped string routes to endpoint maps.  There was no facility for using path parameters in these requests.
+
+To upgrade, define a `:get` route for each path, and use api:websocket-interceptor[] as its final interceptor,
+as described in the "WebSockets in Pedestal" section above. The callbacks of an endpoint map must be adapted to the
+websocket options described above, whose callbacks receive different arguments.
+See also xref:ROOT:deprecations.adoc#websockets[Non-routed WebSockets].
