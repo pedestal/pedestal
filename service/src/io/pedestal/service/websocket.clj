@@ -89,7 +89,10 @@
 
   :subprotocols - an optional vector of Strings listing the WebSocket subprotocols supported by the endpoint.
   During the upgrade handshake, the client and server negotiate which subprotocol to use.
-  The server selects the first entry in :subprotocols that the client also supports.
+  When the client offers more than one of them, Http-Kit selects the first entry in :subprotocols that the
+  client also supports, while Jetty selects the first of them in the client's order (the Jakarta WebSocket
+  default); to make Jetty select by the order of :subprotocols, use :configure to set a
+  ServerEndpointConfig.Configurator that overrides getNegotiatedSubprotocol.
   Supported by the Jetty and Http-Kit connectors.
 
   :max-idle-timeout - maximum time in milliseconds that the connection may be idle before it is closed.

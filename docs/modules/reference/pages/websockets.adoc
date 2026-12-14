@@ -102,12 +102,38 @@ The following option is supported by all network connectors:
 | :subprotocols
 | Vector of String
 | An optional list of WebSocket subprotocols supported by the endpoint.
-  During the upgrade handshake, the client and server negotiate which subprotocol to use;
-  the server selects the first entry in `:subprotocols` that the client also supports and
-  echoes it in the `Sec-WebSocket-Protocol` response header.
+  During the upgrade handshake, the client and server negotiate which subprotocol to use, and
+  the server echoes the selected one in the `Sec-WebSocket-Protocol` response header.
+  When the client offers more than one of them, the connectors select differently; see the note below.
   Supported by the Jetty and Http-Kit connectors.
 
 |===
+
+[NOTE]
+====
+When the client offers more than one of the endpoint's subprotocols, Http-Kit selects the first entry in
+`:subprotocols` that the client also supports, while Jetty selects the first of them in the client's order,
+which is the default of the Jakarta WebSocket API.
+To make Jetty select by the order of `:subprotocols`, use the Jetty-specific `:configure` option (below) to set a
+`jakarta.websocket.server.ServerEndpointConfig.Configurator` that overrides `getNegotiatedSubprotocol`:
+
+[source,clojure]
+----
+(import '(jakarta.websocket.server ServerEndpointConfig$Builder ServerEndpointConfig$Configurator))
+
+(def server-order-configurator
+  (proxy [ServerEndpointConfig$Configurator] []
+    (getNegotiatedSubprotocol [supported requested]
+      ;; supported: the endpoint's :subprotocols; requested: the client's list
+      (or (first (filter (set requested) supported)) ""))))
+
+(websocket-interceptor ::chat
+  {:subprotocols ["chat.v2" "chat.v1"]
+   :configure    (fn [^ServerEndpointConfig$Builder builder]
+                   (.configurator builder server-order-configurator))
+   :on-open      start-chat})
+----
+====
 
 Additional options may be supported by specific network connectors.
 Unrecognized keys are silently ignored.

@@ -41,6 +41,10 @@ Other changes:
 * A response header whose value is nil is now left out by the servlet connectors (Jetty and other servlet
   containers), as the Http-Kit and JDK HttpServer connectors already did. Previously, writing the response failed:
   the client got the status with an empty body, and the error was logged.
+* Corrected the documentation of the `:subprotocols` WebSocket option: when the client offers more than one of the
+  endpoint's subprotocols, Jetty selects the first of them in the client's order (the Jakarta WebSocket default);
+  only Http-Kit selects by the order of `:subprotocols`, as the documentation said of both. The WebSockets reference
+  page shows how to make Jetty select by the order of `:subprotocols`.
 
 ## 0.8.5 - 2 Dec 2026
 
